@@ -360,6 +360,17 @@ export const TOOL_CATALOG: Tool[] = [
     only: 'bg',
   },
   {
+    id: 'workdays-2027',
+    category: 'home',
+    icon: 'dates',
+    href: { en: '/bg/rabotni-dni-2027/', bg: '/bg/rabotni-dni-2027/' },
+    name: { en: 'Working days 2027 by month', bg: 'Работни дни и часове 2027' },
+    description: { en: 'Working days and hours per month, Bulgaria.', bg: 'Работни дни и часове по месеци, събота и неделя, почивни дни.' },
+    keywords: 'работни дни 2027 работни часове по месеци януари 2027 работни дни почивни дни събота неделя работно време 40 часа working days 2027 bulgaria',
+    isNew: true,
+    only: 'bg',
+  },
+  {
     id: 'savings',
     category: 'home',
     icon: 'savings',
@@ -528,7 +539,7 @@ export const HOME_GROUPS: { id: string; name: Record<Lang, string>; tools: strin
   { id: 'walls', name: { en: 'Walls and finishes', bg: 'Стени и довършване' }, tools: ['paint', 'wallpaper', 'drywall', 'insulation', 'masonry'] },
   { id: 'outdoor', name: { en: 'Concrete and garden', bg: 'Бетон и двор' }, tools: ['concrete', 'fence', 'gravel', 'mulch', 'area'] },
   { id: 'energy', name: { en: 'Energy', bg: 'Енергия и отопление' }, tools: ['heating', 'firewood', 'aircon', 'energy'] },
-  { id: 'everyday', name: { en: 'Everyday sums', bg: 'Всекидневни сметки' }, tools: ['salary', 'sick', 'savings', 'percent', 'vat', 'words', 'interest', 'fuel', 'kitchen', 'leave', 'countdown', 'euro', 'loan', 'dates', 'holidays-2027', 'easter', 'us-holidays-2027', 'uk-holidays-2027'] },
+  { id: 'everyday', name: { en: 'Everyday sums', bg: 'Всекидневни сметки' }, tools: ['salary', 'sick', 'savings', 'percent', 'vat', 'words', 'interest', 'fuel', 'kitchen', 'leave', 'countdown', 'euro', 'loan', 'dates', 'holidays-2027', 'workdays-2027', 'easter', 'us-holidays-2027', 'uk-holidays-2027'] },
 ]
 
 /** Tools that go together, for the "Related tools" block on tool pages and articles. */
@@ -562,7 +573,8 @@ export const RELATED_TOOLS: Record<string, string[]> = {
   dates: ['holidays-2027', 'countdown', 'us-holidays-2027', 'uk-holidays-2027', 'loan', 'percent', 'interest'],
   'us-holidays-2027': ['uk-holidays-2027', 'dates', 'loan'],
   'uk-holidays-2027': ['us-holidays-2027', 'dates', 'percent'],
-  'holidays-2027': ['dates', 'countdown', 'easter', 'salary', 'loan'],
+  'holidays-2027': ['workdays-2027', 'dates', 'countdown', 'easter', 'salary'],
+  'workdays-2027': ['holidays-2027', 'dates', 'salary', 'leave', 'easter'],
   loan: ['percent', 'dates', 'vat', 'interest', 'salary', 'savings'],
   savings: ['loan', 'percent', 'dates', 'interest'],
   salary: ['sick', 'loan', 'percent', 'dates'],
@@ -570,7 +582,7 @@ export const RELATED_TOOLS: Record<string, string[]> = {
   words: ['vat', 'euro', 'percent', 'salary'],
   fuel: ['percent', 'euro', 'dates', 'energy'],
   kitchen: ['percent', 'euro', 'energy', 'loan'],
-  leave: ['salary', 'sick', 'dates', 'holidays-2027'],
+  leave: ['salary', 'sick', 'dates', 'holidays-2027', 'workdays-2027'],
   countdown: ['holidays-2027', 'easter', 'dates', 'sick'],
   easter: ['countdown', 'holidays-2027', 'dates'],
   interest: ['dates', 'euro', 'loan', 'words'],
