@@ -159,6 +159,19 @@
       </article>
       <article class="notice-card"><span class="notice-mark" aria-hidden="true">i</span><div><h2>Keep in mind</h2><p>{{ limitationFor(calc.kind) }}</p></div></article>
     </section>
+    @if (calc.tables?.length) {
+    <section class="reference-tables" aria-label="Reference tables">
+      @for (table of calc.tables; track table.title) {
+      <div class="reference-table"><h2>{{ table.title }}</h2><p>{{ table.intro }}</p>
+        <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="table.title">
+          <table><thead><tr>@for (heading of table.head; track heading) {<th scope="col">{{ heading }}</th>}</tr></thead>
+            <tbody>@for (row of table.rows; track $index) {<tr>@for (cell of row; track $index; let first = $first) {@if (first) {<th scope="row">{{ cell }}</th>} @else {<td>{{ cell }}</td>}}</tr>}</tbody></table>
+        </div>
+        <p class="table-note">{{ table.note }}</p>
+      </div>
+      }
+    </section>
+    }
     <section class="faq-section calculator-faq"><p class="eyebrow">COMMON QUESTIONS</p><h2>About {{ calc.shortTitle.toLowerCase() }} estimates</h2>
       <div class="faq-list">@for (faq of calc.faqs; track faq.question) {<details><summary>{{ faq.question }}</summary><p>{{ faq.answer }}</p></details>}</div>
     </section>

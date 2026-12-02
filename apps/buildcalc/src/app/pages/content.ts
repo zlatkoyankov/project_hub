@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { GUIDES, Guide } from '../data/guides';
 import { MaterialArtComponent } from '../shared/material-art.component';
-import { SOURCES_CHECKED } from '../data/calculators';
+import { ARTICLES, CALCULATORS, SOURCES_CHECKED, checkedIsoFor, formatChecked } from '../data/calculators';
 
 interface ContentSection {
   title: string;
@@ -58,9 +58,15 @@ export class ContentPage {
   private readonly route = inject(ActivatedRoute);
   protected readonly pageKey = this.route.snapshot.paramMap.get('slug') ?? this.route.snapshot.data['contentKey'] as string;
   protected readonly guides = GUIDES;
-  protected readonly sourcesChecked = SOURCES_CHECKED;
   protected readonly isGuideIndex = this.pageKey === 'guides';
   protected readonly guide: Guide | undefined = GUIDES.find((item) => item.slug === this.pageKey);
+  /** A guide cites its calculator's sources, so it shows that calculator's checked date. */
+  protected readonly sourcesChecked = (() => {
+    const calculator = CALCULATORS.find((item) => item.slug === this.guide?.calculatorSlug);
+    return calculator ? formatChecked(checkedIsoFor(calculator)) : SOURCES_CHECKED;
+  })();
+  /** The hub article that walks through the same calculation in plain language. */
+  protected readonly article = this.guide ? ARTICLES[this.guide.calculatorSlug] : undefined;
   protected readonly relatedGuides: Guide[] = (RELATED_GUIDES[this.pageKey] ?? []).flatMap((slug) => GUIDES.filter((item) => item.slug === slug));
   protected readonly page: PageContent = this.guide
     ? { title: this.guide.title, kicker: this.guide.kicker, intro: this.guide.intro, sections: this.guide.sections }

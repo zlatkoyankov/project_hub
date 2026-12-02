@@ -102,12 +102,14 @@ export class SeoService {
     }
     const guide = GUIDES.find((item) => path === `/guides/${item.slug}`);
     if (guide) {
+      const guideCalculator = CALCULATORS.find((item) => item.slug === guide.calculatorSlug);
       data.push({
         '@context': 'https://schema.org',
         '@type': 'Article',
         headline: guide.title,
         description: description ?? guide.description,
-        dateModified: SOURCES_CHECKED_ISO,
+        // A guide cites its calculator's sources, so it carries that calculator's checked date.
+        dateModified: guideCalculator ? checkedIsoFor(guideCalculator) : SOURCES_CHECKED_ISO,
         author: AUTHOR,
         publisher: AUTHOR,
         ...(url && { mainEntityOfPage: url }),
