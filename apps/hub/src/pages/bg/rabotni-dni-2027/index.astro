@@ -1,0 +1,176 @@
+---
+import PageLayout from '../../../layouts/PageLayout.astro'
+import RelatedTools from '../../../components/RelatedTools.astro'
+import { AUTHOR } from '../../../lib/site'
+import { orthodoxEaster } from '../../../lib/holidays'
+import { HOURS_PER_DAY, HOURS_PER_WEEK, workYear } from '../../../lib/workmonths'
+
+const YEAR = 2027
+const CHECKED = '2 декември 2026'
+const CHECKED_ISO = '2026-12-02'
+const { months, totals } = workYear(YEAR)
+const NAMES = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември']
+const IDS = ['yanuari', 'fevruari', 'mart', 'april', 'may', 'yuni', 'yuli', 'avgust', 'septemvri', 'oktomvri', 'noemvri', 'dekemvri']
+const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+const show = (date: string, options: Intl.DateTimeFormatOptions) => new Date(`${date}T12:00:00Z`).toLocaleDateString('bg-BG', { ...options, timeZone: 'UTC' })
+const easter = orthodoxEaster(YEAR)
+const most = Math.max(...months.map((month) => month.workdays))
+const least = Math.min(...months.map((month) => month.workdays))
+const fewest = months.filter((month) => month.workdays === least)
+const busiest = months.filter((month) => month.workdays === most).map((month) => NAMES[month.month - 1])
+const january = months[0]
+const withHolidays = months.filter((month) => month.holidays.length > 0)
+
+const title = `Работни дни и работни часове ${YEAR} по месеци | Zyankov.eu`
+const description = `Колко работни дни и часове има във всеки месец на ${YEAR} г.: календарни дни, събота и неделя, официални почивни дни и общо ${totals.workdays} работни дни по Кодекса на труда.`
+const path = '/bg/rabotni-dni-2027/'
+const faq = [
+  {
+    q: `Колко работни дни има през януари ${YEAR}?`,
+    a: `${january.workdays} работни дни, или ${january.hours} часа при ${HOURS_PER_DAY}-часов работен ден. Януари ${YEAR} има ${january.calendarDays} дни, ${january.weekendDays} от тях са събота и неделя, а 1 януари (петък) е официален почивен ден.`,
+  },
+  {
+    q: `Колко работни дни и работни часа има през ${YEAR} г.?`,
+    a: `${totals.workdays} работни дни и ${totals.hours} работни часа при ${HOURS_PER_DAY} часа на ден и ${HOURS_PER_WEEK}-часова седмица. От ${totals.calendarDays} дни в годината ${totals.weekendDays} са събота и неделя, а ${totals.holidaysOnWeekdays} официални почивни дни се падат в делнични дни.`,
+  },
+  {
+    q: `Кои са официалните почивни дни през ${YEAR} г.?`,
+    a: `В делнични дни почивните са ${totals.holidaysOnWeekdays}: ${withHolidays.map((month) => `${month.holidays.map((day) => show(day.date, { day: 'numeric' })).join(', ')} ${NAMES[month.month - 1]}`).join('; ')}. Пълният списък с имената на празниците и дългите уикенди е на страницата „Почивни дни ${YEAR}“.`,
+  },
+  {
+    q: `Кой месец през ${YEAR} г. има най-малко работни дни?`,
+    a: `${cap(fewest.map((month) => NAMES[month.month - 1]).join(' и '))}: ${least} работни дни (${least * HOURS_PER_DAY} часа). ${fewest.length === 1 ? 'В него' : 'Във всеки от тях'} има ${fewest[0].holidays.length} официални почивни дни в делнични дни. Най-много работни дни, ${most}, имат ${busiest.join(', ')}.`,
+  },
+  {
+    q: `Има ли решение на Министерския съвет за допълнителни почивни дни през ${YEAR} г.?`,
+    a: `Към ${CHECKED} не открихме такова решение, затова таблицата е само по Кодекса на труда. Ако бъдат обявени допълнителни почивни дни (чл. 154, ал. 3 КТ), страницата ще бъде обновена.`,
+  },
+]
+const jsonLd = [
+  { '@type': 'WebPage', inLanguage: 'bg', dateModified: CHECKED_ISO, author: AUTHOR },
+  { '@type': 'FAQPage', mainEntity: faq.map((item) => ({ '@type': 'Question', name: item.q, acceptedAnswer: { '@type': 'Answer', text: item.a } })) },
+]
+---
+
+<PageLayout title={title} description={description} path={path} lang="bg" jsonLd={jsonLd} breadcrumbs={[{ name: 'Начало', path: '/bg/' }, { name: `Работни дни ${YEAR}`, path }]}>
+  <nav class="crumbs" aria-label="Навигация"><a href="/bg/">Начало</a> / <a href="/bg/#everyday">Всекидневни сметки</a></nav>
+  <p class="eyebrow">Всекидневни сметки · календар</p>
+  <h1>Работни дни и работни часове {YEAR} по месеци</h1>
+  <p class="updated">Проверено на {CHECKED}</p>
+  <p class="intro">
+    През {YEAR} г. има <strong>{totals.workdays} работни дни</strong> и <strong>{totals.hours} работни часа</strong> ({HOURS_PER_DAY} часа на ден, {HOURS_PER_WEEK}-часова седмица).
+    Най-малко работни дни има през <strong>{fewest.map((month) => NAMES[month.month - 1]).join(' и ')}</strong> ({least}), най-много през {busiest.join(', ')} ({most}).
+    Таблицата е сметната по Кодекса на труда; <strong>решение на Министерския съвет за допълнителни почивни дни през {YEAR} г. не открихме</strong> (към {CHECKED}), затова такива дни не са включени.
+  </p>
+  <p class="actions">
+    <a class="button" href="/bg/pochivni-dni-2027/">Почивни дни {YEAR} и дълги уикенди</a>
+    <a class="button button--ghost" href="/bg/kalkulator-dati/">Калкулатор за дати</a>
+    <a class="button button--ghost" href="/bg/koga-e-velikden/">Кога е Великден</a>
+  </p>
+
+  <section>
+    <h2>Работни дни и часове по месеци</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Месец</th>
+            <th>Календарни дни</th>
+            <th>Събота и неделя</th>
+            <th>Почивни дни в делнични дни</th>
+            <th>Работни дни</th>
+            <th>Работни часове</th>
+          </tr>
+        </thead>
+        <tbody>
+          {months.map((month) => (
+            <tr id={IDS[month.month - 1]}>
+              <th scope="row">{cap(NAMES[month.month - 1])}</th>
+              <td>{month.calendarDays}</td>
+              <td>{month.weekendDays}</td>
+              <td>{month.holidaysOnWeekdays}</td>
+              <td class="strong">{month.workdays}</td>
+              <td class="strong">{month.hours}</td>
+            </tr>
+          ))}
+          <tr class="total">
+            <th scope="row">Общо {YEAR}</th>
+            <td>{totals.calendarDays}</td>
+            <td>{totals.weekendDays}</td>
+            <td>{totals.holidaysOnWeekdays}</td>
+            <td>{totals.workdays}</td>
+            <td>{totals.hours}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Формула за всеки месец: <strong>работни дни = календарни дни − събота и неделя − официални почивни дни в делнични дни</strong>; <strong>работни часове = работни дни × {HOURS_PER_DAY}</strong>. Часовете са за пълно работно време при петдневна седмица (нормалната продължителност е {HOURS_PER_DAY} часа на ден и {HOURS_PER_WEEK} часа на седмица, чл. 136, ал. 1 КТ). При непълно или намалено работно време часовете са по-малко.</p>
+  </section>
+
+  <section>
+    <h2>Кои почивни дни се падат в делнични дни</h2>
+    <p>Празниците в събота и неделя не намаляват работните дни, затова в таблицата са само почивните дни от понеделник до петък. Православният Великден през {YEAR} г. е на <strong>{show(easter, { day: 'numeric', month: 'long' })}</strong>.</p>
+    <ul class="holidays">
+      {withHolidays.map((month) => (
+        <li>
+          <strong><a href={`#${IDS[month.month - 1]}`}>{cap(NAMES[month.month - 1])}</a></strong>:
+          {month.holidays.map((day, index) => (<>{index > 0 ? ';' : ''} {show(day.date, { day: 'numeric', weekday: 'long' })} – {day.name}</>))}.
+        </li>
+      ))}
+    </ul>
+    <p class="note">Пълният списък, дългите почивки и календарният файл са в <a href="/bg/pochivni-dni-2027/">Почивни дни {YEAR}</a>. Как да използваш мостовете между празниците: <a href="/bg/blog/kak-da-planirame-otpuska-2027/">как да вземеш 31 дни почивка с 9 дни отпуск</a>.</p>
+  </section>
+
+  <section>
+    <h2>Как е сметнато</h2>
+    <ol>
+      <li><strong>Празниците</strong> са по чл. 154, ал. 1 от Кодекса на труда. Великденските дни (Велики петък, Велика събота, Великден и вторият ден) са по православния Великден, {show(easter, { day: 'numeric', month: 'long' })} {YEAR} г.</li>
+      <li><strong>Преместените дни:</strong> когато празник (без Великденските) се падне в събота или неделя, почивен е първият следващ работен ден (чл. 154, ал. 2). През {YEAR} г. така 1 май (събота) се мести на 4 май, защото 3 май е вторият ден на Великден, а 25 и 26 декември (събота и неделя) на 27 и 28 декември.</li>
+      <li><strong>Допълнителни дни</strong> по решение на Министерския съвет (чл. 154, ал. 3) са включени само ако са обявени. За {YEAR} г. към {CHECKED} не открихме такова решение; ако има, ще бъде добавено заедно с източника му. За сравнение, 2 януари 2026 г. беше обявен за почивен заради еврото.</li>
+      <li><strong>Часовете</strong> са работните дни по {HOURS_PER_DAY} часа.</li>
+    </ol>
+    <p>Проверка: за януари {YEAR} календарът на kik-info показва {january.workdays} работни дни и {january.hours} часа, за февруари и декември по 20 дни (160 часа), а за май 17 дни (136 часа). Същите са числата в таблицата.</p>
+  </section>
+
+  <section>
+    <h2>Въпроси</h2>
+    {faq.map((item) => (<><h3>{item.q}</h3><p>{item.a}</p></>))}
+  </section>
+
+  <section class="sources">
+    <h2>Източници</h2>
+    <ul>
+      <li><a href="https://www.lex.bg/laws/ldoc/1594373121">Кодекс на труда (lex.bg)</a>: чл. 154, официалните празници и преместването им; чл. 136, нормалната продължителност на работното време</li>
+      <li><a href="https://en.wikipedia.org/wiki/Labour_law_in_Bulgaria">Wikipedia: Labour law in Bulgaria</a>: работен ден 8 часа и работна седмица 40 часа по чл. 136 КТ</li>
+      <li><a href="https://kik-info.com/novini/noi/2-ri-yanuari-2017-g-e-neprisastven-den.4050.php">НОИ чрез kik-info: текстът на чл. 154, ал. 2 КТ (в сила от 2017 г.)</a></li>
+      <li>Календарите за {YEAR} г. на kik-info, с които сверихме резултата: <a href="https://kik-info.com/spravochnik/calendar/2027/01/">януари (20 работни дни)</a>, <a href="https://kik-info.com/spravochnik/calendar/2027/02/">февруари (20)</a>, <a href="https://kik-info.com/spravochnik/calendar/2027/05/00/">май (17)</a> и <a href="https://kik-info.com/spravochnik/calendar/2027/12/25/">декември (20)</a></li>
+      <li>Православен Великден {YEAR}, {show(easter, { day: 'numeric', month: 'long' })}: <a href="https://en.wikipedia.org/wiki/List_of_dates_for_Easter">Wikipedia: List of dates for Easter</a> и <a href="https://www.officeholidays.com/holidays/bulgaria/orthodox-easter-day">Office Holidays: Orthodox Easter Day в България</a></li>
+      <li><a href="https://sofiaglobe.com/2026/01/01/bulgarias-public-holidays-and-long-weekends-in-2026/">Sofia Globe: 2 януари 2026 като отделно решение на правителството заради еврото</a></li>
+    </ul>
+    <p class="note">Проверено на {CHECKED}. Месечните сборове са сметнати от кода на сайта, не са въвеждани на ръка. Ако Министерският съвет обяви допълнителни почивни дни за {YEAR} г., страницата ще бъде обновена.</p>
+  </section>
+
+  <RelatedTools lang="bg" id="workdays-2027" />
+</PageLayout>
+
+<style>
+  .crumbs { margin: 0 0 18px; color: var(--text-muted); font-size: var(--text-sm); }
+  .intro strong { color: var(--text); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 36px; }
+  .button { display: inline-block; padding: 11px 18px; border-radius: var(--radius-md); background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none; }
+  .button--ghost { border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); }
+  section { margin: 0 0 40px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-base); }
+  th, td { padding: 10px 14px; border-top: 1px solid var(--border); color: var(--text); text-align: left; vertical-align: top; }
+  thead th { border-top: 0; background: var(--surface-soft); }
+  tbody th { font-weight: 600; white-space: nowrap; }
+  td { font-variant-numeric: tabular-nums; }
+  tr:target th, tr:target td { background: var(--surface-soft); }
+  td.strong, tr.total td, tr.total th { font-weight: 700; }
+  tr.total th, tr.total td { background: var(--surface-soft); }
+  tr[id] { scroll-margin-top: 80px; }
+  .note { color: var(--text-muted); font-size: var(--text-sm); }
+  .holidays li { margin: 0 0 10px; }
+  h3 { margin: 22px 0 6px; font-size: var(--text-lg); }
+</style>

@@ -53,10 +53,15 @@ export const finderContent: PageContent = {
       ],
     },
     {
-      title: 'Questions',
+      id: 'faq',
+      title: 'Frequently asked questions (FAQ)',
       faq: [
+        { q: 'What is Letterwell?', a: 'Letterwell is the set of free word tools on zyankov.eu: this word finder, helpers for Wordle, crosswords and Spelling Bee, and the daily word and daily anagram games. Everything is available in English and Bulgarian.' },
+        { q: 'Is it free, and do I need an account?', a: 'It is free and there is nothing to sign up for. The search runs in your browser.' },
+        { q: 'How do I find words with unknown letters?', a: 'Type the letters you know and a `?` for every unknown square, for example `c?o?s`. The finder lists the words of that length with your letters in their squares. The same pattern works in the [crossword helper](/letterwell/crossword-solver/).' },
+        { q: 'How do I leave letters out?', a: 'Type them in “Leave out”. Words with those letters are skipped, with one exception for patterns: a letter you place in the pattern stays where you put it. The field works the same way in the [crossword helper](/letterwell/crossword-solver/).' },
+        { q: 'How big is the English dictionary, and where is it from?', a: 'It has 274,137 words, one per line, all in lower-case letters a to z. The list is MIT-licensed and credited to Sindre Sorhus. See “Where the words come from, and the limits” above.' },
         { q: 'Can I use a blank tile or a wildcard?', a: 'Yes, as a pattern. Type a `?` for every unknown letter, for example `c?o?s`, and the finder lists the words of that length with your letters in their squares. Without a `?`, every letter in a result is one you typed. The same pattern works in the [crossword helper](/letterwell/crossword-solver/).' },
-        { q: 'Can I leave letters out?', a: 'Yes. Type them in “Leave out”. Words with those letters are skipped, with one exception for patterns: a letter you place in the pattern stays where you put it. The field works the same way in the [crossword helper](/letterwell/crossword-solver/).' },
         { q: 'Why does it show a word my game does not accept?', a: 'Our dictionary is a large general list, not the list of any specific game. Check the word in your game’s own dictionary.' },
         { q: 'Does it find anagrams?', a: 'Yes. Switch on “Use all letters”. For a daily six-letter puzzle, try [Letterwell Anagram](/letterwell/anagram/).' },
         { q: 'Does it work in Bulgarian?', a: 'Yes. Open the [Bulgarian word finder](/letterwell/bg/) or use the language menu. It uses a Bulgarian word list and Bulgarian Scrabble letter values.' },
@@ -73,6 +78,17 @@ export const finderContent: PageContent = {
     },
   ],
   bg: [
+    {
+      title: 'Помощник за думи от букви: накратко',
+      paragraphs: [
+        'Този помощник за думи от букви намира българските думи, които могат да се напишат с твоите букви. Въвеждаш до 16 букви и получаваш всички думи от речника, в които всяка буква е използвана най-много толкова пъти, колкото я има в набора ти. Безплатен е, не иска регистрация и работи в браузъра ти.',
+        'Имаш въпрос за Letterwell, речника или филтрите? Отговорите са в [често задаваните въпроси (FAQ)](#faq) най-долу. Ако знаеш позициите на буквите, а не само набора, ползвай [помощника за кръстословици](/letterwell/bg/krastoslovitsi/).',
+      ],
+      bullets: [
+        'Прави: търси думи от набор букви; ограничава дължината от 2 до 16 букви; филтрира по буква в началото, в края или вътре в думата; търси точни анаграми с „Използвай всички букви“; подрежда по дължина или по азбука; по желание показва точки за Scrabble и Boggle.',
+        'Не прави: не добавя букви, които не си написал, не показва значения на думите и не гарантира, че играта ти ще приеме думата.',
+      ],
+    },
     {
       title: 'Как да ползваш търсачката за думи',
       steps: [
@@ -102,9 +118,28 @@ export const finderContent: PageContent = {
       ],
     },
     {
+      title: 'Филтри и шаблон: кое къде се пише',
+      bullets: [
+        'Дължина на думата: най-къса и най-дълга, от 2 до 16 букви. По подразбиране са 2 и 12, затова думите с повече от 12 букви се показват едва след като вдигнеш горната граница.',
+        '„Започва с“, „Завършва с“ и „Съдържа“: по една буква, избрана от написаните от теб. За повече от една позиция наведнъж напиши шаблон с `?`.',
+        'Без буквите: буквите в това поле никога не се появяват в резултатите. Буква, написана веднъж, се ползва най-много веднъж. Ако буква е и в шаблона, тя остава на мястото си.',
+        'Шаблон с `?`: напиши известните букви на местата им и `?` за всяко непознато квадратче (работят и `_`, `.`, `*`, `-` и интервал). Търсачката показва думите точно с тази дължина. Същият шаблон работи и в [помощника за кръстословици](/letterwell/bg/krastoslovitsi/), където „Трябва да има“ приема букви, които са някъде в думата. Шаблонът е до 20 знака.',
+      ],
+      examples: [
+        {
+          title: 'Една и съща дума, набор от букви и шаблон',
+          text: [
+            'В търсачката напиши `книга`. Намира 15 думи (тук по азбучен ред): ани, га, ги, гина, гинка, ин, ина, инак, инка, ки, киа, книга, на, ни и ник. С „Използвай всички букви“ остават 2: гинка и книга. Във всички тях ползваш само буквите на „книга“.',
+            'В същото поле напиши шаблона `к?и?а` (пет квадратчета, К първа, И трета, А последна). Той намира 7 думи: квича, клика, книга, книжа, крива, криза и крина. Тук има и букви, които ги няма в „книга“, защото шаблонът задава места, а не набор от букви.',
+          ],
+        },
+      ],
+    },
+    {
       title: 'Откъде са думите и какви са границите',
       paragraphs: [
         'Търсачката ползва българския речник във файловете на сайта: около 126 500 думи, всяка с малки букви от а до я. Списъкът е с лиценз MIT и е получен от [проекта bayganyu/bulgarian-dictionary](https://github.com/bayganyu/bulgarian-dictionary); лицензът е във файл до списъка. Ползваме го такъв, какъвто е, и не твърдим, че е пълен или официален.',
+        'Речникът в числа: във файла има 126 516 думи, по една на ред, без повторения, подредени по азбука и само с малки букви от а до я. Най-кратките са от 2 букви (102 думи), най-много са думите от 9 букви (17 168), а до 12 букви, колкото е настройката по подразбиране, са 105 696. В списъка няма значения, данни за честота или белег кои думи са обичайни, затова редки думи стоят до често употребяваните.',
         'В него има словоформи (членувани и множествено число), редки и специални думи, а понякога и собствени имена и заемки. Той не е речникът на никоя конкретна игра, затова резултат може да бъде отхвърлен от играта ти, а дума, която играта приема, може да липсва тук. Провери правилата и речника на играта, която играеш.',
         'Без `?` всяка буква в резултата е една от написаните: търсачката работи с набор букви, без празна плочка. `?` в полето превключва на шаблон, а всяко `?` е точно една непозната буква, както в [помощника за кръстословици](/letterwell/bg/krastoslovitsi/). Търсенето става в браузъра ти. Буквите не се изпращат към сървър, отчитат се само броят букви, броят резултати и дали е ползван шаблон или букви за изключване. Последните търсения остават в страницата и изчезват при презареждане.',
       ],
@@ -125,10 +160,17 @@ export const finderContent: PageContent = {
       ],
     },
     {
-      title: 'Въпроси',
+      id: 'faq',
+      title: 'Често задавани въпроси (FAQ)',
       faq: [
+        { q: 'Какво е Letterwell?', a: 'Letterwell е наборът от безплатни помощници за думи в zyankov.eu: тази търсачка за думи от букви, помощници за Wordle, кръстословици и Spelling Bee и игрите „Дума на деня“ и „Анаграма на деня“. Всичко е на български и английски.' },
+        { q: 'Безплатно ли е и трябва ли регистрация?', a: 'Безплатно е и не се иска регистрация. Търсенето става в браузъра ти.' },
+        { q: 'Как да намеря думи с липсващи букви?', a: 'Напиши известните букви и `?` за всяко непознато квадратче, например `к?и?а`. Търсачката показва думите с тази дължина, които имат твоите букви на местата им. Същият шаблон работи и в [помощника за кръстословици](/letterwell/bg/krastoslovitsi/).' },
+        { q: 'Как да изключа букви?', a: 'Напиши ги в „Без буквите“. Думите с тези букви се пропускат, с едно изключение за шаблон: буква, която си поставил в шаблона, остава на мястото си. Полето работи по същия начин и в [помощника за кръстословици](/letterwell/bg/krastoslovitsi/).' },
+        { q: 'Колко думи има речникът и откъде са?', a: '126 516 думи, получени от проекта bayganyu/bulgarian-dictionary с лиценз MIT. Подробности има в „Откъде са думите и какви са границите“ по-горе.' },
+        { q: 'Защо не намира дума, която знам?', a: 'Може да я няма в речника (собствени имена, нови думи, някои форми), да иска буква повече пъти, отколкото си я написал, или да е по-дълга от горната граница на дължината (по подразбиране 12 букви).' },
+        { q: 'Мога ли да пиша с главни букви?', a: 'Да. Буквите се превръщат в малки, а всичко извън а до я се премахва.' },
         { q: 'Може ли празна плочка или заместител?', a: 'Да, като шаблон. Напиши `?` за всяка непозната буква, например `к?и?а`, и търсачката показва думите с тази дължина, които имат твоите букви на местата им. Без `?` всяка буква в резултата е една от написаните. Същият шаблон работи и в [помощника за кръстословици](/letterwell/bg/krastoslovitsi/).' },
-        { q: 'Може ли да изключа букви?', a: 'Да. Напиши ги в „Без буквите“. Думите с тези букви се пропускат, с едно изключение за шаблон: буква, която си поставил в шаблона, остава на мястото си. Полето работи по същия начин и в [помощника за кръстословици](/letterwell/bg/krastoslovitsi/).' },
         { q: 'Защо показва дума, която играта ми не приема?', a: 'Речникът ни е голям общ списък, а не списъкът на конкретна игра. Провери думата в речника на играта си.' },
         { q: 'Колко букви мога да въведа?', a: 'До 16. Най-късата дума е с 2 букви, а най-дългата задаваш ти, до 16.' },
         { q: 'Намира ли анаграми?', a: 'Да. Включи „Използвай всички букви“. За ежедневен пъзел с шест букви опитай [Анаграма на деня](/letterwell/bg/anagrama-na-denya/).' },

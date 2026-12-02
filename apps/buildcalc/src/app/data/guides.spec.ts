@@ -106,6 +106,27 @@ describe('GUIDES', () => {
     expect(text).toContain(`in ${row(at(15), 'Boxes needed')} boxes`);
   });
 
+  it('flooring guide sections match the maths', () => {
+    const text = GUIDES.find((g) => g.slug === 'laminate-flooring-calculator-guide')!.sections.flatMap((section) => section.paragraphs).join(' ');
+    const metric = (boxArea: number) => calculateFlooring({ length: 4, width: 3, waste: 10, boxArea, dimensionUnit: 2, boxAreaUnit: 2 }).rows;
+    expect(row(metric(2.2), 'Boxes needed')).toBe(6);
+    expect(row(metric(1.99), 'Boxes needed')).toBe(7);
+    for (const text_ of ['0.2494 m²', '1.99 m²', 'about 8 planks', '13.2 ÷ 1.99 = 6.63', '7 packs, 13.93 m² and about 56 planks', '168 sq ft room below needs 2 rolls']) expect(text).toContain(text_);
+    expect((13.2 / 1.99).toFixed(2)).toBe('6.63');
+    expect(Math.ceil(168 / 100)).toBe(2);
+  });
+
+  it('adhesive guide sections match the maths', () => {
+    const text = GUIDES.find((g) => g.slug === 'tile-adhesive-grout-calculator-guide')!.sections.flatMap((section) => section.paragraphs).join(' ');
+    expect(fmt(groutPerSquareMeter(300, 300, 3, 8))).toBe('0.26');
+    expect(fmt(groutPerSquareMeter(300, 300, 6, 8))).toBe('0.51');
+    expect(fmt(groutPerSquareMeter(50, 50, 3, 6))).toBe('1.15');
+    expect((5 / groutPerSquareMeter(300, 300, 3, 8)).toFixed(1)).toBe('19.5');
+    expect((5 / groutPerSquareMeter(50, 50, 3, 6)).toFixed(1)).toBe('4.3');
+    expect(11 * 2.2).toBeCloseTo(24.2, 9);
+    for (const text_ of ['0.26 kg/m²', '19.5 m²', '1.15 kg/m²', '4.3 m²', '0.51 kg/m²', 'about 24 kg of K-Plus', '53 kg of Ceresit']) expect(text).toContain(text_);
+  });
+
   it('drywall example matches calculateDrywall', () => {
     const text = guide('drywall-calculator-guide');
     const base = { length: 12, width: 10, height: 8, openings: 36, includeCeiling: true, waste: 10 };

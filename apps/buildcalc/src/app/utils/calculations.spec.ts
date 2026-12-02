@@ -351,7 +351,10 @@ describe('worked examples in the "In short" answers', () => {
     expect(value('Floor area')).toBe(168);
     expect(value('Area with waste')).toBeCloseTo(184.8, 5);
     expect(value('Boxes needed')).toBe(10);
-    for (const text of ['168 sq ft', '184.8 sq ft', '20 sq ft boxes', '10 boxes']) expect(answerOf('laminate-flooring-calculator')).toContain(text);
+    const metric = calculateFlooring({ length: 4, width: 3, waste: 10, boxArea: 2.2, dimensionUnit: 2, boxAreaUnit: 2, baseboards: false }).rows;
+    expect(metric.find((row) => row.label === 'Floor area')!.value).toBeCloseTo(12 * 10.7639104, 4);
+    expect(metric.find((row) => row.label === 'Boxes needed')!.value).toBe(6);
+    for (const text of ['168 sq ft', '184.8 sq ft', '20 sq ft boxes', '10 boxes', '12 m²', '13.2 m²', '6 packs of 2.2 m²']) expect(answerOf('laminate-flooring-calculator')).toContain(text);
   });
 
   it('matches the tile adhesive and grout answer', () => {
@@ -439,5 +442,104 @@ describe('worked examples in the "In short" answers', () => {
     expect(insulation('Boards')).toBe(28);
     expect(Math.round(insulation('Insulation volume'))).toBe(149);
     for (const text of ['850 sq ft', '28 boards', '149 cu ft']) expect(answerOf('insulation-board-calculator')).toContain(text);
+  });
+});
+
+describe('reference tables on the laminate and adhesive pages', () => {
+  const table = (slug: string, title: string) => CALCULATORS.find((item) => item.slug === slug)!.tables!.find((item) => item.title === title)!;
+  const rowsOf = (estimate: { rows: { label: string; value: number }[] }) => (label: string) => estimate.rows.find((item) => item.label === label)!.value;
+  const fixed = (value: number) => String(Number(value.toFixed(2)));
+
+  it('every cell has as many columns as the heading', () => {
+    for (const calculator of CALCULATORS) {
+      for (const item of calculator.tables ?? []) for (const cells of item.rows) expect(cells.length).toBe(item.head.length);
+    }
+  });
+
+  it('typical rooms in feet match calculateFlooring', () => {
+    const rows = table('laminate-flooring-calculator', 'Typical rooms in feet').rows;
+    expect(rows.length).toBe(6);
+    for (const [room, area, withWaste, boxes] of rows) {
+      const [length, width] = room.replace(' ft', '').split(' × ').map(Number);
+      const value = rowsOf(calculateFlooring({ length, width, waste: 10, boxArea: 20, baseboards: false }));
+      expect(area).toBe(`${fixed(value('Floor area'))} sq ft`);
+      expect(withWaste).toBe(`${fixed(value('Area with waste'))} sq ft`);
+      expect(boxes).toBe(String(value('Boxes needed')));
+    }
+  });
+
+  it('typical rooms in metres match calculateFlooring for both pack sizes', () => {
+    const rows = table('laminate-flooring-calculator', 'Typical rooms in metres').rows;
+    expect(rows.length).toBe(5);
+    for (const [room, area, withWaste, packs22, packs199] of rows) {
+      const [length, width] = room.replace(' m', '').split(' × ').map(Number);
+      const at = (boxArea: number) => rowsOf(calculateFlooring({ length, width, waste: 10, boxArea, dimensionUnit: 2, boxAreaUnit: 2, baseboards: false }));
+      expect(area).toBe(`${fixed(length * width)} m²`);
+      expect(withWaste).toBe(`${fixed(length * width * 1.1)} m²`);
+      expect(packs22).toBe(String(at(2.2)('Boxes needed')));
+      expect(packs199).toBe(String(at(1.99)('Boxes needed')));
+    }
+  });
+
+  it('the plank and pack example in the laminate FAQ matches the maths', () => {
+    const faq = CALCULATORS.find((item) => item.slug === 'laminate-flooring-calculator')!.faqs.find((item) => item.question.startsWith('How do I work out planks'))!.answer;
+    const plank = 1.292 * 0.193;
+    expect(plank.toFixed(4)).toBe('0.2494');
+    expect(Math.round(1.99 / plank)).toBe(8);
+    const value = rowsOf(calculateFlooring({ length: 4, width: 3, waste: 10, boxArea: 1.99, dimensionUnit: 2, boxAreaUnit: 2, baseboards: false }));
+    expect(value('Boxes needed')).toBe(7);
+    expect((13.2 / 1.99).toFixed(2)).toBe('6.63');
+    expect((7 * 1.99).toFixed(2)).toBe('13.93');
+    expect(7 * 8).toBe(56);
+    for (const text of ['0.2494 m²', '1.99 m²', 'about 8 planks', '13.2 ÷ 1.99 = 6.63', '7 packs', '56 planks', '13.93 m²']) expect(faq).toContain(text);
+    // 168 sq ft of underlay in 100 sq ft rolls.
+    expect(Math.ceil(168 / 100)).toBe(2);
+  });
+
+  it('grout per m² by tile size matches groutPerSquareMeter and the bag coverage', () => {
+    const rows = table('tile-adhesive-grout-calculator', 'Grout per m² by tile size and joint width').rows;
+    const sizes: Record<string, [number, number]> = { '5 × 5 cm mosaic': [50, 50], '10 × 10 cm': [100, 100], '20 × 20 cm': [200, 200], '30 × 30 cm': [300, 300], '30 × 60 cm': [300, 600], '60 × 60 cm': [600, 600] };
+    expect(rows.length).toBe(Object.keys(sizes).length);
+    for (const [tile, thickness, two, three, five, perBag] of rows) {
+      const [length, width] = sizes[tile];
+      const depth = Number(thickness.replace(' mm', ''));
+      const kg = (joint: number) => groutPerSquareMeter(length, width, joint, depth);
+      expect(two).toBe(`${kg(2).toFixed(2)} kg`);
+      expect(three).toBe(`${kg(3).toFixed(2)} kg`);
+      expect(five).toBe(`${kg(5).toFixed(2)} kg`);
+      expect(perBag).toBe(`${(5 / kg(3)).toFixed(1)} m²`);
+    }
+  });
+
+  it('the grout and Kiesel statements in the adhesive FAQs match the maths', () => {
+    const calculator = CALCULATORS.find((item) => item.slug === 'tile-adhesive-grout-calculator')!;
+    const faq = (start: string) => calculator.faqs.find((item) => item.question.startsWith(start))!.answer;
+    // Joint 6 mm on a 30 × 30 cm tile 8 mm thick is close to Servoflex F's 0.5 kg/m² (our arithmetic).
+    expect(groutPerSquareMeter(300, 300, 6, 8).toFixed(2)).toBe('0.51');
+    expect(groutPerSquareMeter(300, 300, 3, 8).toFixed(2)).toBe('0.26');
+    expect(groutPerSquareMeter(300, 300, 5, 8).toFixed(2)).toBe('0.43');
+    expect(groutPerSquareMeter(50, 50, 3, 6).toFixed(2)).toBe('1.15');
+    expect((5 / groutPerSquareMeter(300, 300, 3, 8)).toFixed(1)).toBe('19.5');
+    expect((5 / groutPerSquareMeter(50, 50, 3, 6)).toFixed(1)).toBe('4.3');
+    for (const text of ['0.26 kg', '0.43 kg', '1.15 kg', '19.5 m²', '4.3 m²']) expect(faq('How much grout do I need per m²')).toContain(text);
+    for (const text of ['0.26 kg/m²', '0.51 kg/m²', '12.5%']) expect(faq('Why is my grout result different')).toContain(text);
+    // SikaCeram's formula: g/m² = joint × thickness × (L + W) / (L × W) × 140 with L and W in cm, which is 1.4 kg/L in our units.
+    const sika = (jointMm: number, thicknessMm: number, lengthCm: number, widthCm: number) => jointMm * thicknessMm * (lengthCm + widthCm) / (lengthCm * widthCm) * 140 / 1000;
+    expect(sika(3, 8, 30, 30)).toBeCloseTo(groutPerSquareMeter(300, 300, 3, 8, 1.4), 9);
+    expect(1 - 1.4 / 1.6).toBeCloseTo(0.125, 9);
+    // Kiesel K-Plus on 10 m² of 30 × 60 cm tile with 10% waste, against Ceresit CM 11 at a 12 mm notch.
+    const withWaste = calculateAdhesive({ surfaceArea: 10, openingsUnit: 2, tileLength: 300, tileWidth: 600, tileThickness: 9, tileUnit: 4, grout: 3, groutUnit: 4, notch: -1, waste: 10, adhesiveBag: 25, groutBag: 5, weightUnit: 1 }).rows;
+    const ceresitKg = withWaste.find((item) => item.label === 'Tile adhesive')!.value * 0.45359237;
+    expect(ceresitKg).toBeCloseTo(52.8, 5);
+    expect(11 * 2.2).toBeCloseTo(24.2, 9);
+    expect(Math.ceil(ceresitKg / 25 - 1e-6)).toBe(3);
+    expect(withWaste.find((item) => item.label === 'Grout bags')!.value).toBe(1);
+    for (const text of ['24 kg', '53 kg']) expect(faq('How much adhesive does Kiesel')).toContain(text);
+    expect(faq('How many bags of adhesive')).toContain('3 bags of 25 kg adhesive and 1 bag of 5 kg grout');
+  });
+
+  it('the suggested notch limits match what the adhesive FAQ says', () => {
+    expect([10, 15, 25, 31, 32].map(suggestedNotch)).toEqual([0, 1, 2, 3, 4]);
+    expect(TROWEL_NOTCHES.map((notch) => notch.kgPerM2)).toEqual([2.0, 2.7, 3.4, 4.2, 4.8]);
   });
 });

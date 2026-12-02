@@ -22,6 +22,7 @@
         <p class="guide-result">{{ guide.example.result }}</p>
       </section>
       <section><h2>Common mistakes</h2><ul>@for (mistake of guide.mistakes; track mistake) {<li>{{ mistake }}</li>}</ul></section>
+      @if (article) {<p class="guide-callout article-callout">Prefer a step-by-step walkthrough? <a [href]="article.href">{{ article.title }} →</a></p>}
       <div class="calc-sources"><h3>Sources <span>· checked {{ sourcesChecked }}</span></h3>
         <ul>@for (source of guide.sources; track source.href) {<li><a [href]="source.href" target="_blank" rel="noopener">{{ source.label }}</a></li>}</ul>
       </div>
