@@ -79,6 +79,8 @@ interface Page {
   sources?: { label: string; href: string }[]
   /** Date the prices and figures were last checked, e.g. "7 ноември 2026". */
   checked?: string
+  /** A review of the figures by the manufacturer, shown under the sources (only with their written consent). */
+  review?: string
   jsonName: string
   /** Heading kicker and breadcrumb; default "ДОМ И РЕМОНТ" and Дом и ремонт. */
   kicker?: string
@@ -1058,6 +1060,7 @@ const screedPage = {
   ],
   jsonName: 'Калкулатор за замазка и мазилка',
   checked: '23 ноември 2026',
+  review: 'Нормите на Knauf в този калкулатор (системи, шпакловка, гипсова мазилка) са прегледани от техническия отдел на Knauf България през декември 2026 г. и съвпадат с техническите им листове. Това е проверка на данните, не одобрение или препоръка на калкулатора.',
   sources: [
     { label: 'Baumit Solido E225: циментова замазка, около 20 кг/м² на 10 мм (технически лист)', href: 'https://baumit.pl/files/pl/pdf_files/pds_solido___5___estrich_e___5_bpl_pl_13262.pdf' },
     { label: 'Ceresit CN 68: саморазливна замазка, около 1,5 кг/м² на мм (технически лист, БГ)', href: 'https://datasheets.tdx.henkel.com/CERESIT-CN-68-bg_BG.pdf' },
@@ -1174,6 +1177,7 @@ const page: Page = config ? config.page : masonry ? masonryPage : insulation ? i
       ],
       jsonName: 'Калкулатор за гипсокартон',
       checked: '7 ноември 2026',
+      review: 'Нормите на Knauf в този калкулатор (системи, шпакловка, гипсова мазилка) са прегледани от техническия отдел на Knauf България през декември 2026 г. и съвпадат с техническите им листове. Това е проверка на данните, не одобрение или препоръка на калкулатора.',
       sources: [
         { label: 'Knauf тип А 12,5 мм: размери 1200 × 2000 до 3000 мм (продуктова страница, БГ)', href: 'https://knauf.com/bg-BG/p/produkt/gipskartoneni-ploskosti-tip-a-12-5-mm-10003_0102' },
         { label: 'Knauf C 111: 29 винта TN 25 и 1,5 м лента на м² двустранна стена', href: 'https://knauf.com/ru-UZ/sistemy/peregorodki/gsp/s-111' },
@@ -1567,6 +1571,7 @@ const embedResize = `<script>addEventListener('message',function(e){if(e.origin!
             <div class="tool-sources">
               <h3>Източници{page.checked && <span> · проверено {page.checked}</span>}</h3>
               <ul>{page.sources.map((source) => <li><a href={source.href} target="_blank" rel="noopener">{source.label}</a></li>)}</ul>
+              {page.review && <p class="tool-sources__review">{page.review}</p>}
             </div>
           )}
         </article>

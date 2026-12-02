@@ -824,6 +824,13 @@ select {
   color: var(--coral-strong);
 }
 
+.tool-sources__review {
+  margin: 10px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
 /* Loan repayment plan under the loan calculators (filled by the page script). */
 .tool-schedule {
   margin-top: 36px;
