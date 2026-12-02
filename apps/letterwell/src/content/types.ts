@@ -11,6 +11,8 @@ export interface Example {
 }
 
 export interface Section {
+  /** Optional anchor, e.g. `faq` for /letterwell/bg/#faq. */
+  id?: string
   title: string
   paragraphs?: string[]
   steps?: string[]

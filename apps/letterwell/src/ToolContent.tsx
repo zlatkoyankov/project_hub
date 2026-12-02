@@ -27,7 +27,7 @@ function Inline({ text }: { text: string }) {
 
 function SectionView({ section, id }: { section: Section; id: string }) {
   return (
-    <section className="tool-content__section" aria-labelledby={id}>
+    <section className="tool-content__section" id={section.id} aria-labelledby={id}>
       <h2 id={id}>{section.title}</h2>
       {section.paragraphs?.map((paragraph) => <p key={paragraph}><Inline text={paragraph} /></p>)}
       {section.steps && <ol>{section.steps.map((step) => <li key={step}><Inline text={step} /></li>)}</ol>}
