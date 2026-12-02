@@ -38,6 +38,7 @@ export async function GET() {
     { path: '/bg/koga-e-velikden/' },
     { path: '/bg/kalkulator-bolnichni/' },
     { path: '/bg/pochivni-dni-2027/' },
+    { path: '/bg/rabotni-dni-2027/' },
     { path: '/compound-interest-calculator/' },
     { path: '/us-federal-holidays-2027/' },
     { path: '/uk-bank-holidays-2027/' },

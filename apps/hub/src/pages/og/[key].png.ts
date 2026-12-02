@@ -47,6 +47,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
     'bg-suma-slovom': { kicker: 'Всекидневни сметки · фактури', title: 'Сума словом за фактура и договор', footer: 'zyankov.eu/bg/suma-slovom' },
     'bg-kalkulator-zaplata': { kicker: 'Всекидневни сметки · калкулатор', title: 'Колко е заплатата ми на ръка?', footer: 'zyankov.eu/bg/kalkulator-zaplata' },
     'bg-pochivni-dni-2027': { kicker: 'Всекидневни сметки · календар', title: 'Кои са почивните дни през 2027 г.?', footer: 'zyankov.eu/bg/pochivni-dni-2027' },
+    'bg-rabotni-dni-2027': { kicker: 'Всекидневни сметки · календар', title: 'Колко работни дни и часа има през 2027 г.?', footer: 'zyankov.eu/bg/rabotni-dni-2027' },
     'bg-razhod-na-tok': { kicker: 'Дом и енергия · калкулатор', title: 'Колко ток харчи уредът?', footer: 'zyankov.eu/bg/razhod-na-tok' },
     'bg-kalkulator-laminat': { kicker: 'Дом и ремонт · калкулатор', title: 'Колко ламинат и первази ми трябват?', footer: 'zyankov.eu/bg/kalkulator-laminat' },
     'bg-kalkulator-gipsokarton': { kicker: 'Дом и ремонт · калкулатор', title: 'Колко плоскости гипсокартон ми трябват?', footer: 'zyankov.eu/bg/kalkulator-gipsokarton' },
