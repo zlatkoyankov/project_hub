@@ -1468,3 +1468,29 @@
   font-size: 14px;
   line-height: 1.4;
 }
+
+/* Word finder: hint under the letters box and the "leave out" field */
+.hero-hint {
+  grid-column: 1 / -1;
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.exclude-setting {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 16px 0 12px;
+}
+
+.exclude-setting .guess-hint,
+.pattern-note {
+  margin: 0;
+}
+
+.exclude-setting .filter-input {
+  height: 46px;
+  font-size: 16px;
+}
