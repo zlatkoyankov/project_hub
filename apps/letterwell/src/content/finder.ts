@@ -5,8 +5,9 @@ export const finderContent: PageContent = {
     {
       title: 'How to use the word finder',
       steps: [
-        'Type up to 16 letters in the box. Only the letters a to z are kept. You can also press “Randomize” for random letters, or tap one of the “Try these” examples.',
-        'Optionally open the settings. “Word length” sets the shortest and longest word (2 to 12 letters by default). “Starts with”, “Ends with” and “Contains” each take one of your own letters. “Use all letters” looks for exact anagrams and fixes the length to the number of letters you typed.',
+        'Type up to 16 letters in the box. Only the letters a to z are kept, plus `?` for an unknown letter (see below). You can also press “Randomize” for random letters, or tap one of the “Try these” examples.',
+        'Optionally open the settings. “Word length” sets the shortest and longest word (2 to 12 letters by default). “Starts with”, “Ends with” and “Contains” each take one of your own letters. “Use all letters” looks for exact anagrams and fixes the length to the number of letters you typed. “Leave out” takes letters that must not appear in any word.',
+        'If you know where some letters go, type a pattern instead of a rack: your letters in their squares and a `?` for each unknown letter, for example `c?o?s`. `_`, `.` and `*` also mean one unknown letter, and spaces and hyphens are ignored. The finder then lists the words of exactly that length, in the same way as the [crossword helper](/letterwell/crossword-solver/); the word length settings and “Use all letters” do not apply.',
         'Press “Find words”. The results are sorted longest first, or A to Z if you choose that. Tap a length chip to see only words of that length, press “Show more words” to see the next 72, and use Copy to copy a word.',
         'Switch on Scrabble, Words With Friends or Boggle scores if you want to compare plays. The scores appear next to each word.',
       ],
@@ -34,7 +35,7 @@ export const finderContent: PageContent = {
       paragraphs: [
         'The finder uses the English word list in this site’s files: about 274,000 words, all in lower-case letters a to z. The list is MIT-licensed; the licence file next to it credits Sindre Sorhus. We use it as it is, and we do not claim it is complete or official.',
         'It includes plurals, verb forms, rare, old and technical words, and some names written in lower case. It is not the dictionary of any particular game, so a result may be refused by your game, and a word your game accepts may be missing here. Check the rules and the dictionary of the game you play.',
-        'There is no blank tile or wildcard: each letter must be one you typed. If you know the pattern of a word, use the [crossword helper](/letterwell/crossword-solver/). Searches run in your browser. The letters you type are not sent to a server; only the number of letters and results is counted. Recent searches stay in the page and disappear when you reload.',
+        'Without a `?`, each letter of a result must be one you typed, with no blank tile: the finder works from a rack. A `?` in the box switches to a pattern, and each `?` stands for exactly one unknown letter, as in the [crossword helper](/letterwell/crossword-solver/). Searches run in your browser. The letters you type are not sent to a server; only the number of letters, the number of results and whether a pattern or leave-out letters were used are counted. Recent searches stay in the page and disappear when you reload.',
       ],
     },
     {
@@ -54,7 +55,8 @@ export const finderContent: PageContent = {
     {
       title: 'Questions',
       faq: [
-        { q: 'Can I use a blank tile or a wildcard?', a: 'No. Every letter in a result is one you typed. For a word with known letters and gaps, use the [crossword helper](/letterwell/crossword-solver/).' },
+        { q: 'Can I use a blank tile or a wildcard?', a: 'Yes, as a pattern. Type a `?` for every unknown letter, for example `c?o?s`, and the finder lists the words of that length with your letters in their squares. Without a `?`, every letter in a result is one you typed. The same pattern works in the [crossword helper](/letterwell/crossword-solver/).' },
+        { q: 'Can I leave letters out?', a: 'Yes. Type them in “Leave out”. Words with those letters are skipped, with one exception for patterns: a letter you place in the pattern stays where you put it. The field works the same way in the [crossword helper](/letterwell/crossword-solver/).' },
         { q: 'Why does it show a word my game does not accept?', a: 'Our dictionary is a large general list, not the list of any specific game. Check the word in your game’s own dictionary.' },
         { q: 'Does it find anagrams?', a: 'Yes. Switch on “Use all letters”. For a daily six-letter puzzle, try [Letterwell Anagram](/letterwell/anagram/).' },
         { q: 'Does it work in Bulgarian?', a: 'Yes. Open the [Bulgarian word finder](/letterwell/bg/) or use the language menu. It uses a Bulgarian word list and Bulgarian Scrabble letter values.' },
@@ -74,8 +76,9 @@ export const finderContent: PageContent = {
     {
       title: 'Как да ползваш търсачката за думи',
       steps: [
-        'Напиши до 16 букви в полето. Остават само българските букви от а до я. Можеш да натиснеш и „Разбъркай“ за случайни букви или някой от примерите „Пробвай тези“.',
-        'По желание отвори настройките. „Дължина на думата“ задава най-късата и най-дългата дума (по подразбиране от 2 до 12 букви). „Започва с“, „Завършва с“ и „Съдържа“ приемат по една от твоите букви. „Използвай всички букви“ търси точни анаграми и фиксира дължината на броя на написаните букви.',
+        'Напиши до 16 букви в полето. Остават само българските букви от а до я и `?` за непозната буква (виж по-долу). Можеш да натиснеш и „Разбъркай“ за случайни букви или някой от примерите „Пробвай тези“.',
+        'По желание отвори настройките. „Дължина на думата“ задава най-късата и най-дългата дума (по подразбиране от 2 до 12 букви). „Започва с“, „Завършва с“ и „Съдържа“ приемат по една от твоите букви. „Използвай всички букви“ търси точни анаграми и фиксира дължината на броя на написаните букви. „Без буквите“ приема букви, които не трябва да се срещат в нито една дума.',
+        'Ако знаеш къде стоят някои букви, напиши шаблон вместо набор: известните букви на местата им и `?` за всяка непозната буква, например `к?и?а`. `_`, `.` и `*` също значат една непозната буква, а интервалите и тиретата се пренебрегват. Търсачката показва думите точно с тази дължина, както [помощникът за кръстословици](/letterwell/bg/krastoslovitsi/); настройките за дължина и „Използвай всички букви“ не важат.',
         'Натисни „Намери думи“. Резултатите са по дължина, най-дългите първи, или по азбучен ред, ако избереш това. Натисни етикет с дължина, за да видиш само думите с толкова букви, „Покажи още думи“ за следващите 72 и „Копирай“ за копиране на дума.',
         'Включи точките от Scrabble или Boggle, ако искаш да сравниш ходове. Точките се показват до всяка дума.',
       ],
@@ -103,7 +106,7 @@ export const finderContent: PageContent = {
       paragraphs: [
         'Търсачката ползва българския речник във файловете на сайта: около 126 500 думи, всяка с малки букви от а до я. Списъкът е с лиценз MIT и е получен от [проекта bayganyu/bulgarian-dictionary](https://github.com/bayganyu/bulgarian-dictionary); лицензът е във файл до списъка. Ползваме го такъв, какъвто е, и не твърдим, че е пълен или официален.',
         'В него има словоформи (членувани и множествено число), редки и специални думи, а понякога и собствени имена и заемки. Той не е речникът на никоя конкретна игра, затова резултат може да бъде отхвърлен от играта ти, а дума, която играта приема, може да липсва тук. Провери правилата и речника на играта, която играеш.',
-        'Няма празна плочка или заместител: всяка буква в резултата е една от написаните. Ако знаеш шаблона на думата, ползвай [помощника за кръстословици](/letterwell/bg/krastoslovitsi/). Търсенето става в браузъра ти. Буквите не се изпращат към сървър, отчитат се само броят букви и броят резултати. Последните търсения остават в страницата и изчезват при презареждане.',
+        'Без `?` всяка буква в резултата е една от написаните: търсачката работи с набор букви, без празна плочка. `?` в полето превключва на шаблон, а всяко `?` е точно една непозната буква, както в [помощника за кръстословици](/letterwell/bg/krastoslovitsi/). Търсенето става в браузъра ти. Буквите не се изпращат към сървър, отчитат се само броят букви, броят резултати и дали е ползван шаблон или букви за изключване. Последните търсения остават в страницата и изчезват при презареждане.',
       ],
     },
     {
@@ -124,7 +127,8 @@ export const finderContent: PageContent = {
     {
       title: 'Въпроси',
       faq: [
-        { q: 'Може ли празна плочка или заместител?', a: 'Не. Всяка буква в резултата е една от написаните. За дума с известни букви и празни места ползвай [помощника за кръстословици](/letterwell/bg/krastoslovitsi/).' },
+        { q: 'Може ли празна плочка или заместител?', a: 'Да, като шаблон. Напиши `?` за всяка непозната буква, например `к?и?а`, и търсачката показва думите с тази дължина, които имат твоите букви на местата им. Без `?` всяка буква в резултата е една от написаните. Същият шаблон работи и в [помощника за кръстословици](/letterwell/bg/krastoslovitsi/).' },
+        { q: 'Може ли да изключа букви?', a: 'Да. Напиши ги в „Без буквите“. Думите с тези букви се пропускат, с едно изключение за шаблон: буква, която си поставил в шаблона, остава на мястото си. Полето работи по същия начин и в [помощника за кръстословици](/letterwell/bg/krastoslovitsi/).' },
         { q: 'Защо показва дума, която играта ми не приема?', a: 'Речникът ни е голям общ списък, а не списъкът на конкретна игра. Провери думата в речника на играта си.' },
         { q: 'Колко букви мога да въведа?', a: 'До 16. Най-късата дума е с 2 букви, а най-дългата задаваш ти, до 16.' },
         { q: 'Намира ли анаграми?', a: 'Да. Включи „Използвай всички букви“. За ежедневен пъзел с шест букви опитай [Анаграма на деня](/letterwell/bg/anagrama-na-denya/).' },

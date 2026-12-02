@@ -3,7 +3,9 @@ import { ArrowDownAZ, ArrowUpNarrowWide, Check, Copy, Search, Shuffle, Sparkles 
 import { track } from '@zyankov/design-system/analytics'
 import './App.css'
 
+import { hasGaps } from './crossword'
 import { getDictionary } from './dictionary'
+import { cleanExclude, cleanFinderInput, MAX_FINDER_INPUT, searchWords } from './finder'
 import { languagePath, pagePath, seoMetadata, socialDescriptions, type Language } from './seo'
 import { MoreWordTools, ToolLinks } from './ToolNav'
 import { ToolContent } from './ToolContent'
@@ -33,29 +35,6 @@ const wordsWithFriendsLetterScores: Record<string, number> = {
 }
 
 type SearchHistoryEntry = { letters: string; wordCount: number }
-
-function canBuildWord(word: string, letterCounts: Map<string, number>, requireAll: boolean) {
-  if (requireAll && word.length !== [...letterCounts.values()].reduce((sum, count) => sum + count, 0)) {
-    return false
-  }
-
-  const usedCounts = new Map<string, number>()
-  for (const character of word) {
-    const usedCount = (usedCounts.get(character) ?? 0) + 1
-    usedCounts.set(character, usedCount)
-    if (usedCount > (letterCounts.get(character) ?? 0)) return false
-  }
-
-  return true
-}
-
-function matchesLetterFilters(word: string, startsWith: string, endsWith: string, contains: string) {
-  return (
-    (!startsWith || word.startsWith(startsWith)) &&
-    (!endsWith || word.endsWith(endsWith)) &&
-    (!contains || word.includes(contains))
-  )
-}
 
 function getTileScore(word: string, letterScores: Record<string, number>) {
   return [...word].reduce((score, letter) => score + (letterScores[letter] ?? 0), 0)
@@ -88,6 +67,7 @@ function App({ language }: { language: Language }) {
   const [startsWithLetter, setStartsWithLetter] = useState('')
   const [endsWithLetter, setEndsWithLetter] = useState('')
   const [containsLetter, setContainsLetter] = useState('')
+  const [excludeLetters, setExcludeLetters] = useState('')
   const [showScrabbleScores, setShowScrabbleScores] = useState(false)
   const [showWordsWithFriendsScores, setShowWordsWithFriendsScores] = useState(false)
   const [showBoggleScores, setShowBoggleScores] = useState(false)
@@ -107,12 +87,17 @@ function App({ language }: { language: Language }) {
     titleEmphasis: 'възможности.',
     description: 'Разбъркай буквите и открий думите, които се крият в тях.',
     enterLetters: 'ВЪВЕДИ БУКВИТЕ',
-    placeholder: 'например триъгълник',
+    placeholder: 'например триъгълник или к?и?а',
     findWords: 'Намери думи',
     findingWords: 'Търсене…',
     searching: 'Търсене…',
     yourLetters: 'Твоите букви',
-    enterUpTo: 'Въведи до 16 букви',
+    enterUpTo: 'Въведи до 16 букви или шаблон с ?',
+    lettersHint: 'Букви от набора или шаблон: пиши ? за непозната буква (например к?и?а). Работят и _ . *',
+    patternMode: 'Шаблон: дължината е колкото знаците, а настройките за дължина и „Използвай всички букви“ не важат.',
+    excludeLabel: 'БЕЗ БУКВИТЕ',
+    excludePlaceholder: 'букви, които отпадат',
+    excludeHint: 'Думите с тези букви се пропускат. В шаблон буква си остава там, където я пишеш.',
     lettersInPlay: 'БУКВИ В ИГРАТА',
     lettersAppear: 'Твоите букви ще се появят тук',
     randomLetters: 'СЛУЧАЙНИ БУКВИ',
@@ -171,12 +156,17 @@ function App({ language }: { language: Language }) {
     titleEmphasis: 'possibilities.',
     description: 'Mix up your letters and discover the English words hiding inside.',
     enterLetters: 'ENTER YOUR LETTERS',
-    placeholder: 'e.g. triangle',
+    placeholder: 'e.g. triangle or c?o?s',
     findWords: 'Find words',
     findingWords: 'Finding words…',
     searching: 'Searching…',
     yourLetters: 'Your letters',
-    enterUpTo: 'Enter up to 16 letters',
+    enterUpTo: 'Enter up to 16 letters, or a pattern with ?',
+    lettersHint: 'Letters from your rack, or a pattern: type ? for an unknown letter (for example c?o?s). _ . * work too.',
+    patternMode: 'Pattern: the length is the number of characters, so the word length settings and “Use all letters” do not apply.',
+    excludeLabel: 'LEAVE OUT',
+    excludePlaceholder: 'letters already ruled out',
+    excludeHint: 'Words with these letters are skipped. In a pattern, a letter stays where you typed it.',
     lettersInPlay: 'LETTERS IN PLAY',
     lettersAppear: 'Your letters will appear here',
     randomLetters: 'RANDOM LETTERS',
@@ -232,14 +222,8 @@ function App({ language }: { language: Language }) {
   const pageMetadata = seoMetadata[language]
 
   const normalizedLetters = letters.toLocaleLowerCase(language === 'bg' ? 'bg-BG' : 'en')
-  const availableLetters = [...new Set(normalizedLetters)]
-  const letterCounts = new Map<string, number>()
-  for (const character of normalizedLetters) {
-    letterCounts.set(character, (letterCounts.get(character) ?? 0) + 1)
-  }
-
-  const effectiveMinimum = requireAllLetters ? normalizedLetters.length : minimumLength
-  const effectiveMaximum = requireAllLetters ? normalizedLetters.length : maximumLength
+  const patternMode = hasGaps(letters)
+  const availableLetters = [...new Set(normalizedLetters)].filter((char) => char !== '?')
   useEffect(() => {
     const locale = language === 'bg' ? 'bg_BG' : 'en_US'
     const socialDescription = socialDescriptions[language]
@@ -292,8 +276,8 @@ function App({ language }: { language: Language }) {
   }
 
   function updateLetters(value: string) {
-    const letterPattern = language === 'bg' ? /[^а-я]/gi : /[^a-z]/gi
-    const nextLetters = value.replace(letterPattern, '').slice(0, 16).toLocaleLowerCase(language === 'bg' ? 'bg-BG' : 'en')
+    // Same clean-up as the crossword helper: letters of the language, "?" for an unknown letter.
+    const nextLetters = cleanFinderInput(value, language)
     setLetters(nextLetters)
     setStartsWithLetter((current) => (nextLetters.includes(current) ? current : ''))
     setEndsWithLetter((current) => (nextLetters.includes(current) ? current : ''))
@@ -311,13 +295,16 @@ function App({ language }: { language: Language }) {
 
     try {
       const dictionary = await getDictionary(language)
-      const matches = dictionary.filter(
-        (word) =>
-          word.length >= effectiveMinimum &&
-          word.length <= effectiveMaximum &&
-          canBuildWord(word, letterCounts, requireAllLetters) &&
-          matchesLetterFilters(word, startsWithLetter, endsWithLetter, containsLetter),
-      )
+      const matches = searchWords(dictionary, {
+        input: normalizedLetters,
+        exclude: excludeLetters,
+        min: minimumLength,
+        max: maximumLength,
+        all: requireAllLetters,
+        startsWith: startsWithLetter,
+        endsWith: endsWithLetter,
+        contains: containsLetter,
+      })
       setWords(matches)
       setSelectedLength('all')
       setVisibleCount(maxResultsOnPage)
@@ -326,8 +313,8 @@ function App({ language }: { language: Language }) {
         ...previous.filter((entry) => entry.letters !== normalizedLetters),
       ].slice(0, 5))
       setHasSearched(true)
-      // Only the language and counts; the letters themselves never leave the browser.
-      track('word_search', { language, letters: normalizedLetters.length, results: matches.length })
+      // Only the language, counts and whether a pattern or leave-out letters were used; the letters themselves never leave the browser.
+      track('word_search', { language, letters: normalizedLetters.length, results: matches.length, pattern: patternMode, exclude: excludeLetters.length > 0 })
     } catch (searchError) {
       setError(searchError instanceof Error ? searchError.message : language === 'bg' ? 'Възникна неочаквана грешка.' : 'Something unexpected happened.')
     } finally {
@@ -395,14 +382,17 @@ function App({ language }: { language: Language }) {
               className="letters-input"
               autoComplete="off"
               autoCapitalize="none"
-              maxLength={16}
+              maxLength={MAX_FINDER_INPUT}
+              spellCheck={false}
               placeholder={text.placeholder}
               value={letters}
               onChange={(event) => updateLetters(event.target.value)}
+              aria-describedby="letters-hint"
             />
             <button className="hero-search-button zy-cta" type="submit" disabled={!normalizedLetters || isSearching}>
               {isSearching ? text.findingWords : text.findWords}
             </button>
+            <p className="hero-hint" id="letters-hint">{text.lettersHint}</p>
           </form>
           <a className="wordle-promo" href={pagePath('wordle', language)}>
             {language === 'bg' ? 'Играеш Wordle? Пробвай помощника за Wordle' : 'Playing Wordle? Try the Wordle helper'} <span aria-hidden="true">→</span>
@@ -502,7 +492,7 @@ function App({ language }: { language: Language }) {
             <div className="settings-divider" />
             <div className="settings-title"><span className="step-number">02</span><h2>{text.settings}</h2></div>
 
-            <fieldset className="length-settings" disabled={requireAllLetters}>
+            <fieldset className="length-settings" disabled={requireAllLetters || patternMode}>
               <legend>{text.wordLength}</legend>
               <label className="number-control">
                 <span>{text.min}</span>
@@ -566,9 +556,31 @@ function App({ language }: { language: Language }) {
               </div>
             </fieldset>
 
+            <div className="exclude-setting">
+              <label htmlFor="exclude-input" className="field-label">{text.excludeLabel}</label>
+              <input
+                id="exclude-input"
+                className="letters-input filter-input"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder={text.excludePlaceholder}
+                aria-describedby="exclude-hint"
+                value={excludeLetters}
+                onChange={(event) => {
+                  setExcludeLetters(cleanExclude(event.target.value, language))
+                  clearResults()
+                }}
+              />
+              <p className="guess-hint" id="exclude-hint">{text.excludeHint}</p>
+            </div>
+
+            {patternMode && <p className="guess-hint pattern-note" role="status">{text.patternMode}</p>}
+
             <label className="setting-toggle">
               <input
                 type="checkbox"
+                disabled={patternMode}
                 checked={requireAllLetters}
                 onChange={(event) => {
                   setRequireAllLetters(event.target.checked)
@@ -736,8 +748,8 @@ function App({ language }: { language: Language }) {
           </h2>
           <p>
             {language === 'bg'
-              ? 'Въведи английски или български букви, за да откриеш думи, които могат да се съставят от тях; всяка буква се използва най-много толкова пъти, колкото присъства в набора. Филтрирай по дължина или по букви в началото, края или средата на думата. Включи „Използвай всички букви“, за да търсиш точни анаграми.'
-              : 'Enter English or Bulgarian letters to find words you can build from them; each letter is used no more often than it appears in your rack. Filter results by word length or by letters at the start, end, or anywhere in a word. Enable “Use all letters” to look for exact anagrams.'}
+              ? 'Въведи английски или български букви, за да откриеш думи, които могат да се съставят от тях; всяка буква се използва най-много толкова пъти, колкото присъства в набора. Филтрирай по дължина или по букви в началото, края или средата на думата. Включи „Използвай всички букви“, за да търсиш точни анаграми. Ако знаеш позициите на някои букви, въведи шаблон с ? за непознатите (например к?и?а), а в „Без буквите“ напиши буквите, които отпадат; шаблонът и изключването работят като в помощника за кръстословици.'
+              : 'Enter English or Bulgarian letters to find words you can build from them; each letter is used no more often than it appears in your rack. Filter results by word length or by letters at the start, end, or anywhere in a word. Enable “Use all letters” to look for exact anagrams. If you know where some letters go, type a pattern with ? for each unknown letter (for example c?o?s) and use “Leave out” for letters that are ruled out; the pattern and the leave-out letters work exactly as in the crossword helper.'}
           </p>
           <p>
             {language === 'bg'

@@ -30,19 +30,40 @@ export interface CrosswordQuery {
   exclude?: string
 }
 
+/** True when a pattern contains at least one unknown square. */
+export const hasGaps = (pattern: string) => pattern.includes('?')
+
+/** The word has the pattern's length and every known letter of the pattern in its square. */
+export function matchesMask(word: string, pattern: string): boolean {
+  if (word.length !== pattern.length) return false
+  for (let index = 0; index < pattern.length; index++) {
+    const char = pattern[index]
+    if (char !== '?' && word[index] !== char) return false
+  }
+  return true
+}
+
+/**
+ * The word contains none of the banned letters. A banned letter may still stand where the pattern itself
+ * places it, so "c?o?s" with "o" left out keeps the O the pattern asks for. Without a pattern nothing is allowed.
+ */
+export function avoidsLetters(word: string, banned: ReadonlySet<string>, pattern = ''): boolean {
+  if (banned.size === 0) return true
+  for (let index = 0; index < word.length; index++) {
+    if (banned.has(word[index]) && pattern[index] !== word[index]) return false
+  }
+  return true
+}
+
 /** Words of the dictionary that match the pattern, alphabetical. */
 export function findMatches(words: string[], { pattern, include = '', exclude = '' }: CrosswordQuery): string[] {
   if (!pattern) return []
-  const length = pattern.length
-  const known = [...pattern].map((char, index) => [index, char] as const).filter(([, char]) => char !== '?')
   const required = [...include]
   const banned = new Set(exclude)
   const results: string[] = []
   for (const word of words) {
-    if (word.length !== length) continue
-    if (!known.every(([index, char]) => word[index] === char)) continue
-    // Letters to leave out may still appear where the pattern itself places them.
-    if (banned.size && [...word].some((char, index) => banned.has(char) && pattern[index] !== char)) continue
+    if (!matchesMask(word, pattern)) continue
+    if (!avoidsLetters(word, banned, pattern)) continue
     if (!required.every((char) => word.includes(char))) continue
     results.push(word)
   }
