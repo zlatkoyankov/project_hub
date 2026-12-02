@@ -336,8 +336,10 @@ export function estimateTrim(length: number, width: number, doorways: number, do
 }
 
 // Sources for the flooring defaults (list on the calculator page):
-// - waste 10%: EGGER (10%, 15% for beginners or patterned boards), Lowe's laminate instructions (+10% for cuts).
-//   Pergo's help centre says 5% is enough in a standard room, so 10% is the cautious end for a simple room.
+// - waste 10%: EGGER (10%, 15% for beginners or patterned boards), RW Supply (up to 10%, 18% diagonal), Topps Tiles
+//   (15-20% herringbone). The Lowe's/Pergo MAX "+10% for incorrect cuts" line is in its wall-installation pages, so it is
+//   not used for floors. EGGER support, Pergo and Quick-Step say 5% is enough in a regular room (10% for awkward ones),
+//   so 10% is the cautious end for a simple room.
 // - the expansion gap (8 mm minimum, 1 mm per metre of width: Pergo; 3/8 in: Lowe's) is NOT subtracted from the area:
 //   EGGER says it needs no allowance in the area calculation.
 // - 20 sq ft per box: our example; EGGER packs run from 1.39 to 2.54 m², so use the coverage printed on the box.
@@ -529,7 +531,9 @@ export function suggestedNotch(longestSideCm: number): number {
   return 4;
 }
 
-/** Grout in kg per m²: (L + W) / (L × W) × joint width × joint depth × density, all in mm (density in kg/L). */
+/** Grout in kg per m²: (L + W) / (L × W) × joint width × joint depth × density, all in mm (density in kg/L).
+ *  The default 1.6 is the density on SikaCeram's data sheet; Sika's own formula constant works out to 1.4, 12.5% lower,
+ *  so this is the cautious side. */
 export function groutPerSquareMeter(lengthMm: number, widthMm: number, jointMm: number, depthMm: number, density = 1.6): number {
   return ((lengthMm + widthMm) / (lengthMm * widthMm)) * jointMm * depthMm * density;
 }

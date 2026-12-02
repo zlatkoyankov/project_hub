@@ -1125,6 +1125,68 @@ p {
   margin-bottom: var(--space-5);
 }
 
+.reference-tables {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+}
+
+.reference-table {
+  min-width: 0;
+}
+
+.reference-table h2 {
+  margin: 0 0 0.3rem;
+}
+
+.reference-table > p {
+  margin: 0 0 0.6rem;
+  color: var(--text-muted);
+}
+
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.table-scroll table {
+  width: 100%;
+  min-width: 28rem;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.table-scroll th,
+.table-scroll td {
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table-scroll thead th {
+  background: var(--surface-soft);
+  font-weight: 700;
+}
+
+.table-scroll tbody th {
+  font-weight: 600;
+}
+
+.table-scroll tbody tr:last-child th,
+.table-scroll tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table-note {
+  margin: 0.5rem 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
 .guide-callout {
   margin: var(--space-4) 0;
   padding: var(--space-3) var(--space-4);

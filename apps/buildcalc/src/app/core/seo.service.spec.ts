@@ -50,6 +50,14 @@ describe('SeoService', () => {
     expect(SOURCES_CHECKED).toMatch(/^\d{1,2} [A-Z][a-z]+ \d{4}$/);
   });
 
+  it('gives a guide the checked date of its calculator', () => {
+    const seo = TestBed.inject(SeoService);
+    seo.updateFromRoute(snapshot(['guides', 'laminate-flooring-calculator-guide'], { description: 'Laminate.' }, 'Laminate guide | BuildCalc'));
+    const json = JSON.parse(document().getElementById('buildcalc-json-ld')!.textContent!) as { '@type': string; dateModified?: string }[];
+    const article = json.find((item) => item['@type'] === 'Article')!;
+    expect(article.dateModified).toBe(checkedIsoFor(CALCULATORS.find((item) => item.slug === 'laminate-flooring-calculator')!));
+  });
+
   it('names section breadcrumbs and drops canonical for noindex pages', () => {
     const seo = TestBed.inject(SeoService);
     seo.updateFromRoute(snapshot(['guides', 'tile-calculator-guide'], { description: 'Tile.' }, 'Tile estimating guide | BuildCalc'));

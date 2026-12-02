@@ -1,5 +1,17 @@
 export type CalculatorKind = 'gravel' | 'paint' | 'tile' | 'concrete' | 'area' | 'mulch' | 'flooring' | 'drywall' | 'adhesive' | 'wallpaper' | 'screed' | 'insulation' | 'masonry';
 
+/** A small reference table shown under the calculation. Every number in it is checked by a spec against calculations.ts
+ *  or against the data sheet it quotes, so a row cannot drift away from the maths. */
+export interface ReferenceTable {
+  title: string;
+  /** One or two sentences: what the table shows and which inputs it assumes. */
+  intro: string;
+  head: string[];
+  rows: string[][];
+  /** Where the figures come from, or which values are our own examples. */
+  note: string;
+}
+
 export interface CalculatorInfo {
   slug: string;
   title: string;
@@ -25,6 +37,8 @@ export interface CalculatorInfo {
   /** The answer in two or three sentences with one worked example, shown under the intro. Search engines and AI
    *  assistants quote this paragraph, so every number in it must come from utils/calculations.ts (see the spec). */
   answer?: string;
+  /** Reference tables (typical rooms, brand data sheet figures) shown above the questions. */
+  tables?: ReferenceTable[];
 }
 
 /** Date the sources and figures were last checked (ISO). Used in dateModified. */
@@ -128,20 +142,65 @@ export const CALCULATORS: CalculatorInfo[] = [
     ],
   },
   {
-    slug: 'laminate-flooring-calculator', checkedIso: '2026-11-22', bg: '/bg/kalkulator-laminat/', title: 'Laminate Flooring Calculator', seoTitle: 'Laminate Flooring Calculator: Boxes Needed', shortTitle: 'Laminate flooring', category: 'Flooring & Tile',
+    slug: 'laminate-flooring-calculator', checkedIso: '2026-12-02', bg: '/bg/kalkulator-laminat/', title: 'Laminate Flooring Calculator', seoTitle: 'Laminate Flooring Calculator: Boxes Needed', shortTitle: 'Laminate flooring', category: 'Flooring & Tile',
     description: 'Work out how many boxes of laminate or vinyl plank flooring a room needs: floor area, waste allowance for cuts and the coverage printed on the box.',
-    answer: 'Floor area plus about 10% for cuts, divided by the coverage printed on the box, rounded up. A 14 × 12 ft room is 168 sq ft; with 10% waste that is 184.8 sq ft, so with 20 sq ft boxes you need 10 boxes.',
+    answer: 'Floor area plus about 10% for cuts, divided by the coverage printed on the box, rounded up. A 14 × 12 ft room is 168 sq ft; with 10% waste that is 184.8 sq ft, so with 20 sq ft boxes you need 10 boxes. In metric, a 4 × 3 m room is 12 m², 13.2 m² with 10% waste, so 6 packs of 2.2 m².',
     intro: 'Enter the room size and the coverage printed on the box. The estimate adds a waste allowance for cuts and rounds up to whole boxes.',
-    sources: src(['EGGER: order about 10% extra laminate', 'https://www.egger.com/en/blog/how-much-laminate-flooring-do-i-need?country=GB'], ['Pergo installation guide: acclimatize planks for 48 hours', 'https://cdn2.pergo.com/-/media/imported%20assets/flooring/5/b/b/pginstallationlmpherringboneenpdf288141.ashx'], ['EGGER: 10% extra for waste, 15% if you are less experienced or for patterned boards; no need to add the expansion gap to the area, only to leave it when installing; packs differ, for example 1.39 to 2.54 m² per pack, so use the coverage printed on yours', 'https://www.egger.com/en/blog/how-much-laminate-flooring-do-i-need?country=GB'], ['Pergo laminate installation guide: 8 mm expansion gap at walls (1 mm per metre of floor width, minimum 8 mm), 48 hours acclimation, mix planks from several packs', 'https://cdn2.pergo.com/-/media/imported%20assets/flooring/2/2/d/pginstallationlmpenpdf293245.ashx'], ['Pergo help centre: only 5% extra in a standard room, about 10% for a small room with many cuts (the lower end of the range; we default to 10%)', 'https://int.pergo.com/en/frequently-asked-questions-helpcenter/laminate/installation/how-much-flooring-is-required-for-my-space'], ['Lowe’s laminate installation instructions: order the floor area plus an additional 10% for incorrect cuts, and a 3/8 in expansion space on all sides', 'https://pdf.lowes.com/productdocuments/c6a0f63f-1db2-40fe-86de-58fa9f68f4b6/05317582.pdf']), kind: 'flooring', icon: 'flooring', keywords: ['laminate', 'vinyl plank', 'LVP', 'floor', 'boxes', 'hardwood', 'underlayment'],
+    sources: src(
+      ['EGGER, how much laminate flooring do I need: multiply the area by 1.1 (10%), or 15% if you are less experienced or the boards are patterned or tile-effect; packs differ, for example 1.39 to 2.54 m² (many are 1.99 m²), so use the coverage printed on yours; round up; the expansion gap needs no allowance in the area; split an irregular room into rectangles and subtract fireplaces or built-in wardrobes; buy an extra pack or two of a limited batch', 'https://www.egger.com/en/blog/how-much-laminate-flooring-do-i-need?country=GB'],
+      ['EGGER support: for regular installation in a standard square or rectangular room, an average offcut of 5%', 'https://support.egger.com/hc/en-us/articles/360001076658-How-much-material-waste-should-be-considered-when-buying-Flooring'],
+      ['EGGER EPL189 Beige Melba Oak product page: planks 1,292 × 193 mm and 8 mm thick, 1.99 m² per pack (the number of planks per pack is not stated)', 'https://www.egger.com/en/flooring/decor-detail/EPL189/1468580?country=GB'],
+      ['Pergo help centre: 5% extra is enough in a standard room, about 10% for a small room with several tricky areas (our default is the 10% end); measure the floor, not the walls; leave 10 mm at walls', 'https://int.pergo.com/en/frequently-asked-questions-helpcenter/laminate/installation/how-much-flooring-is-required-for-my-space'],
+      ['Quick-Step UK: 5% extra for a regular room, 10% for a difficult room with many angles or curves; 8 to 10 mm gap at walls', 'https://www.quick-step.co.uk/en-gb/frequently-asked-questions/laminate/preparation-and-installation/how-much-floor-do-i-need-for-my-room'],
+      ['RW Supply and Design laminate installation guide (valid as of September 2023): add up to 10% to the order quantity, 18% for diagonal installation; a 1.5 to 3 mm pad under planks without an integrated pad', 'https://cdn.mediavalet.com/usva/rwbrands/KRcvgeYgIUaaJYM5cdG4Ow/ksHhW-pRw0GNpP3uz9080Q/Original/Laminate%20Flooring%20Installation%20Guide.pdf'],
+      ['Topps Tiles, how to fit herringbone laminate: plan an extra 15 to 20% for cutting waste', 'https://www.toppstiles.co.uk/knowledge-base/how-to-fit-herringbone-laminate-flooring'],
+      ['Pergo laminate installation guide: gap of 1 mm per metre of floor width, minimum 8 mm; acclimatize 48 hours before, during and until 24 hours after installation; mix planks from several packs; first and last row at least 5 cm wide, first and last plank of a row over 20 cm, end joints of neighbouring rows at least 30 cm apart; Pergo underlay, taped, with a vapour barrier on mineral subfloors', 'https://cdn2.pergo.com/-/media/imported%20assets/flooring/2/2/d/pginstallationlmpenpdf293245.ashx'],
+      ['Pergo herringbone laminate guide: acclimatize 48 hours in unopened packaging; 5 mm gap at walls as standard; an underlay with an incorporated vapour barrier', 'https://cdn2.pergo.com/-/media/imported%20assets/flooring/5/b/b/pginstallationlmpherringboneenpdf288141.ashx'],
+      ['Pergo MAX Premier installation instructions (Lowe’s): 3/8 in expansion space on all sides; over concrete a 6 mil vapor barrier with seams overlapped 8 in or more; at least a 12 in end joint offset; Pergo Gold underlayment for planks without an attached pad. Its 10% for incorrect cuts is in the wall-installation pages, so we do not use it as a floor allowance', 'https://pdf.lowes.com/productdocuments/c6a0f63f-1db2-40fe-86de-58fa9f68f4b6/05317582.pdf'],
+      ['Stainmaster laminate installation instructions (Lowe’s): underlayment runs in the same direction as the planks, butted side by side with no overlap', 'https://pdf.lowes.com/productdocuments/51f3c8e1-62bf-4ee8-9a7a-16969a67f4d8/70840503.pdf'],
+      ['Lowe’s listing for Pergo GOLD underlayment: 100 sq ft per roll (4 × 25 ft), 3 mm (a retail listing: roll sizes differ by product)', 'https://www.lowes.com/pd/Pergo-GOLD-100-sq-ft-Premium-3-mm-Flooring-Underlayment/1000094785'],
+    ), kind: 'flooring', icon: 'flooring', keywords: ['laminate', 'vinyl plank', 'LVP', 'floor', 'boxes', 'hardwood', 'underlayment'],
     example: 'A 14 ft × 12 ft room is 168 square feet of floor before waste.',
     formula: 'Length × width gives the floor area. Add the waste allowance, divide by the coverage per box and round up to whole boxes.',
+    tables: [
+      {
+        title: 'Typical rooms in feet',
+        intro: 'Boxes of 20 sq ft with the default 10% waste, from this calculator’s formula.',
+        head: ['Room', 'Floor area', 'With 10% waste', 'Boxes of 20 sq ft'],
+        rows: [
+          ['10 × 10 ft', '100 sq ft', '110 sq ft', '6'],
+          ['10 × 12 ft', '120 sq ft', '132 sq ft', '7'],
+          ['12 × 12 ft', '144 sq ft', '158.4 sq ft', '8'],
+          ['12 × 15 ft', '180 sq ft', '198 sq ft', '10'],
+          ['14 × 12 ft', '168 sq ft', '184.8 sq ft', '10'],
+          ['15 × 20 ft', '300 sq ft', '330 sq ft', '17'],
+        ],
+        note: 'The room sizes and the 20 sq ft box are our own examples, not standards. Use the coverage printed on your box: a different box size changes the last column.',
+      },
+      {
+        title: 'Typical rooms in metres',
+        intro: 'The same 10% waste, for a 2.2 m² pack (our example) and a 1.99 m² pack, the size of many EGGER packs.',
+        head: ['Room', 'Floor area', 'With 10% waste', 'Packs of 2.2 m²', 'Packs of 1.99 m²'],
+        rows: [
+          ['3 × 3 m', '9 m²', '9.9 m²', '5', '5'],
+          ['3 × 4 m', '12 m²', '13.2 m²', '6', '7'],
+          ['4 × 4 m', '16 m²', '17.6 m²', '8', '9'],
+          ['4 × 5 m', '20 m²', '22 m²', '10', '12'],
+          ['5 × 6 m', '30 m²', '33 m²', '15', '17'],
+        ],
+        note: 'Room sizes and the 2.2 m² pack are our own examples. 1.99 m² is the pack size on EGGER’s EPL189 product page. The two pack sizes differ by one or two packs, so check yours before you order.',
+      },
+    ],
     faqs: [
-      { question: 'How do I calculate how much laminate flooring I need?', answer: 'Multiply the room length by the width to get the floor area, add a waste allowance for cuts, divide by the coverage printed on one box and round up to whole boxes. For a 14 × 12 ft room that is 168 sq ft, 184.8 sq ft with 10% waste, so 10 boxes of 20 sq ft. In metric, a 4 × 3 m room is 12 m², 13.2 m² with 10% waste, so 6 boxes of 2.2 m². The 20 sq ft and 2.2 m² boxes are example values: use the coverage on your own box.' },
-      { question: 'How much extra laminate should I buy?', answer: 'Around 10% is a common allowance for a straight layout in a simple room; EGGER’s guide and Lowe’s instructions both suggest 10%. EGGER suggests 15% if you are less experienced or the boards are patterned, while EGGER’s installation FAQ and Pergo say 5% can be enough in a regular rectangular room. Diagonal or herringbone layouts and rooms with many corners need more. Keep a spare box for future repairs.' },
-      { question: 'How many square feet or square metres are in a box of laminate?', answer: 'It depends on the brand and the product. EGGER packs, for example, run from 1.39 to 2.54 m² (about 15 to 27 sq ft). Use the coverage printed on the box you plan to buy, not a general figure.' },
-      { question: 'Should I add the expansion gap to the floor area?', answer: 'No. EGGER says the gap needs no allowance in the area calculation; you only leave it when installing. Pergo asks for at least 8 mm at the walls (1 mm per metre of floor width), and Lowe’s instructions give 3/8 in, so check the instructions for your floor.' },
-      { question: 'How long should laminate sit in the room before installation?', answer: 'Pergo’s installation guide says to let the planks acclimatize for 48 hours, and to mix planks from several packs when laying. Follow the instructions of the manufacturer of your floor.' },
-      { question: 'Do I need underlayment?', answer: 'Most floating floors need an underlayment unless one is attached to the planks. Plan for roughly the floor area and follow the flooring manufacturer’s instructions.' },
+      { question: 'How do I calculate how much laminate flooring I need?', answer: 'Multiply the room length by the width to get the floor area, add about 10% for cuts, divide by the coverage printed on one box and round up to whole boxes. In feet, a 14 × 12 ft room is 168 sq ft, 184.8 sq ft with 10% waste, so 10 boxes of 20 sq ft. In metres, a 4 × 3 m room is 12 m², 13.2 m² with 10% waste, so 6 packs of 2.2 m². The 20 sq ft and 2.2 m² boxes are example values: use the coverage on your own box. For an L-shaped room, split it into rectangles, add their areas with the square footage calculator, then multiply by 1.1 and divide by the coverage per box yourself: this calculator takes one rectangle.' },
+      { question: 'How much extra laminate should I buy?', answer: 'About 10% is the usual allowance, and it is what the calculator starts with. EGGER says to multiply the area by 1.1, and 15% if you are less experienced or the boards are patterned or tile-effect; RW Supply says up to 10%. In a regular rectangular room 5% can be enough: EGGER’s support page assumes an average offcut of 5%, and Pergo and Quick-Step give 5% for a regular room and 10% for a small or awkward one. Diagonal layouts need more (RW Supply says 18%), and herringbone more again (Topps Tiles says 15 to 20%). EGGER also suggests an extra pack or two of a limited batch, and a spare box helps with repairs later. These figures come from laminate makers and retailers; for vinyl plank, check your product’s instructions.' },
+      { question: 'How many square feet or square metres are in a box of laminate?', answer: 'It depends on the brand and the product. EGGER packs, for example, run from 1.39 to 2.54 m² (about 15 to 27 sq ft), and many are 1.99 m². Use the coverage printed on the box you plan to buy, not a general figure.' },
+      { question: 'How do I work out planks instead of boxes?', answer: 'Divide the area with waste by the area of one plank (length × width) and round up; the box count then rounds up once more. EGGER’s EPL189 plank is 1,292 × 193 mm, which is 0.2494 m², and its pack covers 1.99 m², so a pack holds about 8 planks (EGGER lists the size and the pack area, not the count; the 8 is our arithmetic). A 4 × 3 m room with 10% waste needs 13.2 m², which is 13.2 ÷ 1.99 = 6.63, so 7 packs and about 56 planks, 13.93 m² in total.' },
+      { question: 'Does the layout change how much I need?', answer: 'Yes, through the waste allowance: more cuts and fewer reusable offcuts mean more waste (see the question on extra laminate above). The calculator applies one percentage to the whole floor and does not plan rows. Manufacturers also set limits on the cuts themselves: Pergo asks for the first and last row to be at least 5 cm wide, the first and last plank of a row over 20 cm, and end joints of neighbouring rows at least 30 cm apart (Pergo MAX instructions at Lowe’s say at least 12 in).' },
+      { question: 'Should I add the expansion gap to the floor area?', answer: 'No. EGGER says the gap needs no allowance in the area calculation; you only leave it when installing. The width depends on the floor: Pergo’s laminate guide asks for 1 mm per metre of floor width with a minimum of 8 mm, its help centre says 10 mm, Quick-Step says 8 to 10 mm, and the Pergo MAX instructions at Lowe’s say 3/8 in. Follow the instructions for your floor.' },
+      { question: 'How long should laminate sit in the room before installation?', answer: 'Pergo’s laminate guide says 48 hours before, during and until 24 hours after installation (at 15 to 25 °C and 30 to 85% relative humidity), and to mix planks from several packs when laying. Its herringbone guide asks for 48 hours in unopened packaging. Follow the instructions of your floor’s manufacturer.' },
+      { question: 'Do I need underlay, and how much?', answer: 'Most floating floors need an underlay unless one is attached to the planks, and the instructions are specific: Pergo asks for its own underlay with a vapour barrier on mineral subfloors, taped at the seams; the Stainmaster instructions butt the sheets side by side with no overlap; the Pergo MAX instructions overlap a vapor barrier over concrete by 8 in or more. So plan for roughly the floor area, plus overlap if your product needs it, and check the roll size: a Pergo GOLD roll covers 100 sq ft, so the 168 sq ft example needs 2 rolls. The calculator does not count underlay.' },
+      { question: 'Do I subtract closets, cabinets or a fireplace?', answer: 'Subtract what the floor will not cover. EGGER says to subtract obstacles such as fireplaces or built-in wardrobes and add up the rectangles, and Pergo says to measure the floor rather than the walls. Add the floor of a closet or alcove if the planks continue into it.' },
     ],
   },
   {
@@ -158,17 +217,60 @@ export const CALCULATORS: CalculatorInfo[] = [
     ],
   },
   {
-    slug: 'tile-adhesive-grout-calculator', bg: '/bg/lepilo-i-fuga/', title: 'Tile Adhesive & Grout Calculator', seoTitle: 'Tile Adhesive and Grout Calculator', shortTitle: 'Tile adhesive & grout', category: 'Flooring & Tile',
+    slug: 'tile-adhesive-grout-calculator', checkedIso: '2026-12-02', bg: '/bg/lepilo-i-fuga/', title: 'Tile Adhesive & Grout Calculator', seoTitle: 'Tile Adhesive and Grout Calculator', shortTitle: 'Tile adhesive & grout', category: 'Flooring & Tile',
     description: 'Estimate bags of tile adhesive (thinset) and grout from the area, tile size, joint width and trowel notch, with kg per m² rates from datasheets.',
-    answer: 'With a 10 mm (3/8 in) notched trowel, tile adhesive takes about 4.2 kg per m² (0.86 lb per sq ft); a 6 mm notch about 2.7 kg per m². Grout depends on the tile and the joint: 30 × 30 cm tiles 8 mm thick with 3 mm joints take about 0.26 kg per m². So 10 m² of 30 × 30 cm tile needs about 42 kg of adhesive (2 bags of 25 kg) and 2.6 kg of grout.',
+    answer: 'With a 10 mm (3/8 in) notched trowel, tile adhesive takes about 4.2 kg per m² (0.86 lb per sq ft); a 6 mm notch about 2.7 kg per m². Grout depends on the tile and the joint: 30 × 30 cm tiles 8 mm thick with 3 mm joints take about 0.26 kg per m². So 10 m² of 30 × 30 cm tile needs about 42 kg of adhesive (2 bags of 25 kg) and 2.6 kg of grout, before waste.',
     intro: 'Enter the area to tile, the tile size and thickness and the joint width. The estimate picks a trowel notch for the tile size, adds waste and rounds up to whole bags.',
-    sources: src(['Kiesel Servoflex K-Plus SuperTec data sheet: about 1.0, 1.6 and 2.2 kg/m² by notch', 'https://mosafil.com/media/8d/e6/29/1721730157/datenblatt_servoflex-k-plus-supertec_en.pdf'], ['Kiesel Servoflex F data sheet (DE): grout about 0.5 kg/m² for 30 × 30 cm tiles', 'https://www.fliesengigant.de/out/media/datenblatt_servoflex-f_de(1).pdf'], ['Ceresit CM 11 PLUS data sheet: adhesive per trowel notch, 4 to 12 mm', 'https://datasheets.tdx.henkel.com/CERESIT-CM-11-PLUS-sk_SK.pdf'], ['SikaCeram Tile Grout data sheet: grout density about 1.6 kg/L and coverage formula', 'https://twn.sika.com/dam/dms/tw01/d/sikaceram_tile_groutf1t.pdf']), kind: 'adhesive', icon: 'tile', keywords: ['thinset', 'mortar', 'grout', 'tile adhesive', 'trowel', 'bags'],
+    sources: src(
+      ['Ceresit CM 11 PLUS data sheet (SK, TL 6/2026): approximate adhesive per trowel notch, 2.0, 2.7, 3.4, 4.2 and 4.8 kg/m² for 4, 6, 8, 10 and 12 mm notches (tiles up to 10, 15, 25, 30 and over 30 cm)', 'https://datasheets.tdx.henkel.com/CERESIT-CM-11-PLUS-sk_SK.pdf'],
+      ['SikaCeram Tile Grout data sheet (April 2019, version 01.01): grout density about 1.6 kg/L and a coverage formula, grams per m² = joint width × tile thickness × (length + width) ÷ (length × width) × 140, sizes in mm and cm. Our factor 1.6 is 12.5% higher than Sika’s 1.4 equivalent, so the grout figures here are on the cautious side', 'https://twn.sika.com/dam/dms/tw01/d/sikaceram_tile_groutf1t.pdf'],
+      ['Kiesel Servoflex K-Plus SuperTec data sheet (revised 16.04.2019, a copy on mosafil.com): approx. 0.8 kg/m² with a 3 mm notch for tiles up to 50 mm, 1.0 with 4 mm (51 to 108 mm), 1.6 with 6 mm (109 to 200 mm) and 2.2 with at least 8 mm (over 200 mm); quantities are for estimating only; 25 kg bags', 'https://mosafil.com/media/8d/e6/29/1721730157/datenblatt_servoflex-k-plus-supertec_en.pdf'],
+      ['Kiesel Servoflex F data sheet (DE, Stand 28.07.2021, a copy on fliesengigant.de): joints 3 to 25 mm; grout about 0.5 kg/m² for 30 × 30 cm tiles and about 2.5 kg/m² for 11.5 × 24 cm clinker tiles; the joint width and depth behind these figures are not stated; 5 kg bags', 'https://www.fliesengigant.de/out/media/datenblatt_servoflex-f_de(1).pdf'],
+      ['Kiesel Servoperl royal schnell data sheet (EN, revised 04.04.2019, a copy on mosafil.com): joints 1 to 10 mm; grout about 0.35 kg/m² for 15 × 15 cm tiles, 0.50 for 10 × 10 cm mosaic and 1.00 for 5 × 5 cm mosaic, without the joint width or depth; 5 kg bags', 'https://mosafil.com/media/36/bc/9c/1720463352/datenblatt_servoperl-royal-schnell_en.pdf'],
+    ), kind: 'adhesive', icon: 'tile', keywords: ['thinset', 'mortar', 'grout', 'tile adhesive', 'trowel', 'bags'],
     example: 'Grout for 12 × 12 in tiles with 1/8 in joints, 3/8 in thick, is about 0.32 kg per m² (0.065 lb per sq ft).',
     formula: 'Adhesive = area × the usual consumption for the trowel notch. Grout per m² = (tile length + width) ÷ (length × width) × joint width × tile thickness × 1.6, with sizes in mm. Waste is added and bags are rounded up.',
+    tables: [
+      {
+        title: 'Grout per m² by tile size and joint width',
+        intro: 'Kilograms of grout per m² from the grout formula above, with the tile thickness shown. The last column is how much floor a 5 kg bag covers with 3 mm joints, before waste.',
+        head: ['Tile', 'Thickness', '2 mm joint', '3 mm joint', '5 mm joint', 'm² per 5 kg bag (3 mm)'],
+        rows: [
+          ['5 × 5 cm mosaic', '6 mm', '0.77 kg', '1.15 kg', '1.92 kg', '4.3 m²'],
+          ['10 × 10 cm', '8 mm', '0.51 kg', '0.77 kg', '1.28 kg', '6.5 m²'],
+          ['20 × 20 cm', '8 mm', '0.26 kg', '0.38 kg', '0.64 kg', '13.0 m²'],
+          ['30 × 30 cm', '8 mm', '0.17 kg', '0.26 kg', '0.43 kg', '19.5 m²'],
+          ['30 × 60 cm', '9 mm', '0.14 kg', '0.22 kg', '0.36 kg', '23.1 m²'],
+          ['60 × 60 cm', '10 mm', '0.11 kg', '0.16 kg', '0.27 kg', '31.2 m²'],
+        ],
+        note: 'The tile thicknesses are our own typical examples, not standards: enter your real thickness. Joints filled to the full tile thickness, density 1.6 kg/L.',
+      },
+      {
+        title: 'What Kiesel’s data sheets give',
+        intro: 'Figures printed in the Kiesel data sheets listed under Sources, for comparison with the estimate. They are not inputs to this calculator.',
+        head: ['Product', 'Figure from the data sheet', 'Tile or notch it applies to'],
+        rows: [
+          ['Servoflex K-Plus SuperTec (adhesive)', 'about 0.8 kg/m²', '3 mm notch, tiles up to 50 mm'],
+          ['Servoflex K-Plus SuperTec (adhesive)', 'about 1.0 kg/m²', '4 mm notch, tiles 51 to 108 mm'],
+          ['Servoflex K-Plus SuperTec (adhesive)', 'about 1.6 kg/m²', '6 mm notch, tiles 109 to 200 mm'],
+          ['Servoflex K-Plus SuperTec (adhesive)', 'about 2.2 kg/m²', 'at least 8 mm notch, tiles over 200 mm'],
+          ['Servoflex F (grout, joints 3 to 25 mm)', 'about 0.5 kg/m²', '30 × 30 cm tiles'],
+          ['Servoflex F (grout, joints 3 to 25 mm)', 'about 2.5 kg/m²', '11.5 × 24 cm clinker tiles'],
+          ['Servoperl royal schnell (grout, joints 1 to 10 mm)', 'about 0.35 kg/m²', '15 × 15 cm tiles'],
+          ['Servoperl royal schnell (grout, joints 1 to 10 mm)', 'about 0.50 kg/m²', '10 × 10 cm mosaic'],
+          ['Servoperl royal schnell (grout, joints 1 to 10 mm)', 'about 1.00 kg/m²', '5 × 5 cm mosaic'],
+        ],
+        note: 'Quoted from the data sheets; the grout figures do not state the joint width or depth they assume. Kiesel may have issued newer versions, so use the one for your bag.',
+      },
+    ],
     faqs: [
-      { question: 'What about Kiesel and other brands?', answer: 'Use the consumption on your product’s data sheet. Flexible adhesives can be lighter than the cement adhesive used here: Kiesel Servoflex K SuperTec is about 1.0 kg/m² with a 4 mm notch, 1.6 kg/m² with 6 mm and 2.2 kg/m² with 8 mm or more, and Kiesel Servoflex F grout about 0.5 kg/m² for 30 × 30 cm tiles. Pick the notch here and compare with the brand’s figure before you buy.' },
-      { question: 'Which trowel notch should I use?', answer: 'Bigger tiles need a deeper notch so the adhesive covers the whole back of the tile. Leave “Suggest from tile size” on, or pick the notch your adhesive’s data sheet recommends.' },
+      { question: 'How much grout do I need per m²?', answer: 'It depends on the tile size, the joint width and the tile thickness: 30 × 30 cm tiles 8 mm thick take about 0.26 kg per m² with 3 mm joints and 0.43 kg with 5 mm joints, while a 5 × 5 cm mosaic takes about 1.15 kg with 3 mm joints. A 5 kg bag then covers roughly 19.5 m² of the 30 × 30 cm floor, or 4.3 m² of the mosaic, before waste. The table above has more sizes.' },
+      { question: 'Is there a Kiesel grout calculator, and does this one work for Kiesel products?', answer: 'This calculator is independent of any manufacturer and uses a generic grout formula, not a Kiesel tool. Kiesel’s data sheets give a consumption per m² for a tile size: Servoflex F about 0.5 kg/m² for 30 × 30 cm tiles and about 2.5 kg/m² for 11.5 × 24 cm clinker tiles, Servoperl royal schnell about 0.35 kg/m² for 15 × 15 cm tiles, 0.50 for 10 × 10 cm mosaic and 1.00 for 5 × 5 cm mosaic. The calculator takes no custom kg/m², so multiply your area plus waste by the data sheet figure and divide by the bag size: Servoflex F and Servoperl royal schnell come in 5 kg bags, the calculator’s default for metric grout bags.' },
+      { question: 'Why is my grout result different from the Kiesel data sheet?', answer: 'The data sheets do not say which joint width and depth their figures assume. For 30 × 30 cm tiles 8 mm thick the formula gives 0.26 kg/m² with a 3 mm joint and 0.51 kg/m² with a 6 mm joint, close to Servoflex F’s 0.5 kg/m² (our arithmetic, not a statement by Kiesel; the product is made for joints of 3 to 25 mm). Enter your real joint width and tile thickness. Grout density also differs between products: SikaCeram’s own formula works out 12.5% lower than ours.' },
+      { question: 'How much adhesive does Kiesel adhesive need compared with this estimate?', answer: 'Use the data sheet of your product. The Ceresit CM 11 figures used here are 2.0, 2.7, 3.4, 4.2 and 4.8 kg/m² for 4 to 12 mm notches. Kiesel Servoflex K-Plus SuperTec lists about 0.8, 1.0, 1.6 and 2.2 kg/m² by tile size and notch, so for large tiles its figure is about half of the 4.8 kg/m² used here for a 12 mm notch, and 10 m² of 30 × 60 cm tile with 10% waste needs about 24 kg of K-Plus against 53 kg of cement adhesive. The calculator cannot take a different rate, so multiply your area plus waste by your product’s figure.' },
+      { question: 'Which trowel notch should I use?', answer: 'Bigger tiles need a deeper notch so the adhesive covers the whole back of the tile. Leave “Suggest from tile size” on, which follows the Ceresit sheet (4 mm up to 10 cm, 6 mm up to 15 cm, 8 mm up to 25 cm, 10 mm up to 31 cm, 12 mm above; the sheet says 30 cm for the 10 mm notch, and the calculator’s 31 cm includes 12 in tiles), or pick the notch your adhesive’s data sheet recommends.' },
       { question: 'Why does grout depend on tile size?', answer: 'Small tiles have many more joints per square foot, so mosaics use far more grout than large-format tiles with the same joint width.' },
+      { question: 'How many bags of adhesive and grout do I need?', answer: 'The area with waste times the kg per m² for the notch gives the adhesive, and the same area times the grout figure gives the grout; each is divided by the bag weight and rounded up, with at least one bag of grout when there is a joint. For 10 m² of 30 × 60 cm tile, 9 mm thick, 3 mm joints and 10% waste that is 3 bags of 25 kg adhesive and 1 bag of 5 kg grout; the guide shows the steps.' },
     ],
   },
   {
