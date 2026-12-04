@@ -12,7 +12,7 @@ import { AUTHOR, getPosts, isoFromBgDate, ogKey, postPath } from '../lib/site'
 import { postsForTool } from '../lib/related-posts'
 import { CLIMATE_ZONES, HOME_INSULATION, HOME_TYPES, WOOD_MOISTURE, WOOD_SPECIES, BULK_MATERIALS, CONCRETE_MIXES, DRYWALL_SHEETS, INSULATION_BOARDS, FENCE_PANELS, MASONRY_UNITS, SCREED_MATERIALS, TROWEL_NOTCHES, ADHESIVE_PRODUCTS } from '../lib/materials'
 import { TOOL_ICONS } from '../lib/tools'
-import { LEGAL_INTEREST_RATES, daysBetween, percent } from '../lib/everyday'
+import { LEGAL_INTEREST_RATES, convertEuro, daysBetween, percent, vat as vatSplit } from '../lib/everyday'
 import { AIRCON_SIZES, estimateAircon } from '../lib/materials'
 import { INGREDIENTS, KITCHEN_CHECKED, KITCHEN_SOURCES, KITCHEN_UNITS, UNIT_ORDER, convertKitchen, roundKitchen } from '../lib/kitchen'
 import { LEAVE_CHECKED, LEAVE_NOT_COVERED, LEAVE_SOURCES, unusedLeaveCompensation } from '../lib/leave'
@@ -79,6 +79,10 @@ interface Page {
   sources?: { label: string; href: string }[]
   /** Date the prices and figures were last checked, e.g. "7 ноември 2026". */
   checked?: string
+  /** Worked examples shown as tables under the explanation. Every figure must be computed with the calculator's own functions. */
+  examples?: { title: string; intro?: string; head: string[]; rows: string[][] }[]
+  /** Questions people ask about this tool; the answers repeat only what the page and its sources already state. */
+  faq?: { q: string; a: string }[]
   /** A review of the figures by the manufacturer, shown under the sources (only with their written consent). */
   review?: string
   jsonName: string
@@ -107,6 +111,35 @@ const kitchenExample = { cups: kitchenGrams(1.5, 'water-cup'), tea: kitchenGrams
 // Unused leave: the example on the page is computed with the same function as the calculator.
 const leaveMoney = (value: number) => `${value.toLocaleString('bg-BG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`
 const leaveExample = unusedLeaveCompensation({ gross: 1760, workdays: 22, carriedDays: 8, annualDays: 20, months: 6, usedDays: 4 })!
+
+// Euro and VAT tables: computed with the same functions as the calculators, shown to the cent.
+const money = (value: number) => value.toLocaleString('bg-BG', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const euroTable = {
+  title: 'Често превалутирани суми',
+  intro: 'Левовете се делят на 1,95583, еврото се умножава по него. Сумите са закръглени до цент или стотинка.',
+  head: ['Лева', 'Евро', 'Евро', 'Лева'],
+  rows: [[10, 1], [50, 5], [100, 10], [250, 50], [500, 100], [1000, 500]].map(([bgn, eur]) => [
+    `${money(bgn)} лв.`, `${money(convertEuro(bgn, 'toEur')!)} €`, `${money(eur)} €`, `${money(convertEuro(eur, 'toBgn')!)} лв.`,
+  ]),
+}
+const vatAddTable = {
+  title: 'Цена без ДДС → цена с ДДС (20%)',
+  intro: 'Сумата без ДДС се умножава по 1,20. Данъкът е разликата между двете цени.',
+  head: ['Без ДДС', 'ДДС 20%', 'С ДДС'],
+  rows: [10, 50, 100, 250, 1000].map((amount) => {
+    const r = vatSplit(amount, 20, 'add')!
+    return [`${money(r.net)} €`, `${money(r.vat)} €`, `${money(r.gross)} €`]
+  }),
+}
+const vatRemoveTable = {
+  title: 'Цена с ДДС → цена без ДДС (20%)',
+  intro: 'Сумата с ДДС се дели на 1,20. Данъкът е една шеста от нея.',
+  head: ['С ДДС', 'Без ДДС', 'ДДС 20%'],
+  rows: [12, 60, 120, 300, 1200].map((amount) => {
+    const r = vatSplit(amount, 20, 'remove')!
+    return [`${money(r.gross)} €`, `${money(r.net)} €`, `${money(r.vat)} €`]
+  }),
+}
 
 const CONFIGS: Partial<Record<Kind, Config>> = {
   percent: {
@@ -186,6 +219,14 @@ const CONFIGS: Partial<Record<Kind, Config>> = {
         { label: 'VATupdate: ставки на ДДС в България, 20%, 9% и 0%', href: 'https://www.vatupdate.com/2021/04/17/vat-rates-in-bulgaria-2' },
         { label: 'KPMG: промени в ЗДДС и намалената ставка 9%', href: 'https://assets.kpmg.com/content/dam/kpmg/bg/pdf/bg-Changes-in-the-VAT-2020-06-22-en.pdf' },
       ],
+      examples: [vatAddTable, vatRemoveTable],
+      faq: [
+        { q: 'Колко е ДДС в България?', a: 'Основната ставка е 20%. Има още намалена ставка 9%, например за настаняване в хотели, и 0% за някои доставки. Източниците са под „Как се изчислява“.' },
+        { q: 'Как да извадя ДДС от крайна цена?', a: `Разделяш сумата на 1,20. Например от 250 € с ДДС цената без данък е ${money(vatSplit(250, 20, 'remove')!.net)} €, а ДДС е ${money(vatSplit(250, 20, 'remove')!.vat)} €.` },
+        { q: 'Защо ДДС в цена от 120 € е 20 €, а не 24 €?', a: '20% се смятат от цената без ДДС (100 €), не от крайната. В крайната цена данъкът е една шеста, затова 120 € ÷ 1,20 = 100 €, а данъкът е 20 €.' },
+        { q: 'Как се закръглява?', a: 'Цената без ДДС, данъкът и общата сума на фактурата се закръглят до стотинки (евроценти). Калкулаторът показва резултата до цент.' },
+        { q: 'За кои стоки и услуги важи 9%?', a: 'Само за доставките, изброени в чл. 66 от ЗДДС, а не за всички храни или услуги. При съмнение попитай счетоводител.' },
+      ],
     },
     formTitle: 'Сумата',
     formHint: 'Сумата е в евро. Може и с десетична запетая.',
@@ -224,6 +265,14 @@ const CONFIGS: Partial<Record<Kind, Config>> = {
       sources: [
         { label: 'ЕЦБ, 8 юли 2025 г.: курсът е фиксиран на 1,95583 лева за 1 евро', href: 'https://www.ecb.europa.eu/press/pr/date/2025/html/ecb.pr250708~b9676a9fa8.bg.html' },
         { label: 'Регламент на Съвета за валутния курс към еврото за България (проект)', href: 'https://data.consilium.europa.eu/doc/document/ST-10353-2025-INIT/bg/pdf' },
+      ],
+      examples: [euroTable],
+      faq: [
+        { q: 'Какъв е курсът на лева към еврото?', a: 'Фиксиран: 1 евро = 1,95583 лв. Определен е от Съвета на ЕС на 8 юли 2025 г. и е същият като досегашния централен курс на лева. Източниците са под „Как се изчислява“.' },
+        { q: 'Колко евро е 1 лев?', a: `1 лв. е ${convertEuro(1, 'toEur')!.toLocaleString('bg-BG', { minimumFractionDigits: 5, maximumFractionDigits: 5 })} €, тоест около ${money(convertEuro(1, 'toEur')!)} € (51 цента).` },
+        { q: 'Как да превалутирам цена или заплата?', a: `Разделяш сумата в лева на 1,95583. Така 100 лв. са ${money(convertEuro(100, 'toEur')!)} €. Обратно, еврото се умножава по курса: 100 € са ${money(convertEuro(100, 'toBgn')!)} лв.` },
+        { q: 'Кога закръглявам?', a: 'Накрая, до цент. Ако закръгляш на всяка стъпка, при много суми се натрупва разлика от стотинки.' },
+        { q: 'От кога еврото е официалната валута?', a: 'От 1 януари 2026 г. Старите суми в лева се превалутират по фиксирания курс.' },
       ],
     },
     formTitle: 'Сумата',
@@ -1581,6 +1630,23 @@ const embedResize = `<script>addEventListener('message',function(e){if(e.origin!
           {page.en && <p class="tool-switch"><a href={page.en} hreflang="en">{page.enLabel ?? 'In English, in feet or metres →'}</a></p>}
         </article>
       </section>
+
+      {page.examples?.map((table, index) => (
+        <section class="tool-schedule tool-schedule--rates" aria-labelledby={`examples-title-${index}`}>
+          <h2 id={`examples-title-${index}`}>{table.title}</h2>
+          {table.intro && <p>{table.intro}</p>}
+          <div class="tool-schedule__wrap"><table><thead><tr>{table.head.map((cell) => <th>{cell}</th>)}</tr></thead><tbody>
+            {table.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}
+          </tbody></table></div>
+        </section>
+      ))}
+
+      {page.faq && (
+        <section class="tool-faq" aria-labelledby="tool-faq-title">
+          <h2 id="tool-faq-title">Често задавани въпроси</h2>
+          <dl>{page.faq.map((item) => (<><dt>{item.q}</dt><dd>{item.a}</dd></>))}</dl>
+        </section>
+      )}
 
       <section class="tool-embed" aria-labelledby="tool-embed-title">
         <h2 id="tool-embed-title">Вгради калкулатора на твоя сайт</h2>
