@@ -380,28 +380,54 @@ const starIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2
     const more = quick.querySelector<HTMLAnchorElement>('[data-quick-more]')!
     const buttons = [...quick.querySelectorAll<HTMLButtonElement>('[data-mode]')]
     let mode = buttons[0]?.dataset.mode ?? ''
-    const calc: Record<string, (n: number) => [string, string]> = {
-      toEur: (n) => [`${fmt(convertEuro(n, 'toEur') ?? 0)} €`, 'лева ÷ 1,95583, закръглено до цент'],
-      toBgn: (n) => [`${fmt(convertEuro(n, 'toBgn') ?? 0)} лв.`, 'евро × 1,95583'],
+    // Each mode returns the number, its unit and the formula line; the number is shown with a short count-up.
+    const calc: Record<string, (n: number) => [number, string, string]> = {
+      toEur: (n) => [convertEuro(n, 'toEur') ?? 0, ' €', 'лева ÷ 1,95583, закръглено до цент'],
+      toBgn: (n) => [convertEuro(n, 'toBgn') ?? 0, ' лв.', 'евро × 1,95583'],
       addVat: (n) => {
         const r = vat(n, 20, 'add')
-        return [`${fmt(r?.gross ?? 0)} €`, `цена × 1,20; ДДС = ${fmt(r?.vat ?? 0)} €`]
+        return [r?.gross ?? 0, ' €', `цена × 1,20; ДДС = ${fmt(r?.vat ?? 0)} €`]
       },
       removeVat: (n) => {
         const r = vat(n, 20, 'remove')
-        return [`${fmt(r?.net ?? 0)} €`, `цена ÷ 1,20, а не −20%; ДДС = ${fmt(r?.vat ?? 0)} €`]
+        return [r?.net ?? 0, ' €', `цена ÷ 1,20, а не −20%; ДДС = ${fmt(r?.vat ?? 0)} €`]
       },
       paint: (n) => {
         const gallons = (n * 2) / 350
-        return [`${fmt(gallons)} gal`, `area × 2 coats ÷ 350 sq ft per gallon. Buy ${Math.ceil(gallons - 1e-9)} gal.`]
+        return [gallons, ' gal', `area × 2 coats ÷ 350 sq ft per gallon. Buy ${Math.ceil(gallons - 1e-9)} gal.`]
       },
-      slab: (n) => [`${fmt((n * (4 / 12)) / 27)} yd³`, 'area × 4/12 ft ÷ 27 cu ft per cubic yard'],
-      area: (n) => [`${fmt(n * 0.09290304)} m²`, 'sq ft × 0.09290304'],
+      slab: (n) => [(n * (4 / 12)) / 27, ' yd³', 'area × 4/12 ft ÷ 27 cu ft per cubic yard'],
+      area: (n) => [n * 0.09290304, ' m²', 'sq ft × 0.09290304'],
     }
-    const update = () => {
+    // The count-up runs for 0.3 s and is skipped when the visitor asks for reduced motion. The result is a live
+    // region, so it is marked busy while the number runs and the final value is read out once.
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let shown = 0
+    let frame = 0
+    const show = (target: number, unit: string, animate: boolean) => {
+      cancelAnimationFrame(frame)
+      if (!animate || reduceMotion.matches || Math.abs(target - shown) < 0.005) {
+        shown = target
+        result.textContent = `${fmt(target)}${unit}`
+        result.removeAttribute('aria-busy')
+        return
+      }
+      const from = shown
+      const start = performance.now()
+      result.setAttribute('aria-busy', 'true')
+      const step = (now: number) => {
+        const t = Math.min(1, (now - start) / 300)
+        shown = from + (target - from) * (1 - Math.pow(1 - t, 3))
+        result.textContent = `${fmt(t === 1 ? target : shown)}${unit}`
+        if (t < 1) frame = requestAnimationFrame(step)
+        else { shown = target; result.removeAttribute('aria-busy') }
+      }
+      frame = requestAnimationFrame(step)
+    }
+    const update = (animate = true) => {
       const amount = Math.max(0, Number(input.value.replace(/\s/g, '').replace(',', '.')) || 0)
-      const [value, text] = calc[mode]?.(amount) ?? ['', '']
-      result.textContent = value
+      const [value, unit, text] = calc[mode]?.(amount) ?? [0, '', '']
+      show(value, unit, animate)
       formula.textContent = text
     }
     for (const button of buttons) {
@@ -412,12 +438,12 @@ const starIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2
         outputLabel.textContent = button.dataset.output ?? ''
         more.firstChild!.textContent = `${button.dataset.more ?? ''} `
         more.href = button.dataset.href ?? '#'
-        update()
+        update(false)
         track('quick_estimate_mode', { mode })
       })
     }
-    input.addEventListener('input', update)
-    update()
+    input.addEventListener('input', () => update())
+    update(false)
   }
 
   // "Your tools": favourites (tool ids) and recently opened pages (paths), kept in localStorage on this site.
