@@ -1735,6 +1735,13 @@ const embedResize = `<script>addEventListener('message',function(e){if(e.origin!
       if (lastPlan) showSchedule(lastPlan[scheduleView])
     })
 
+    // A short fade when the result changes (not on the first render); the CSS drops it for reduced motion.
+    let rendered = false
+    const flash = (element: HTMLElement) => {
+      element.classList.remove('is-updated')
+      void element.offsetWidth
+      element.classList.add('is-updated')
+    }
     const render = (big: number | null, rows: [string, string, string?][]) => {
       out('big').textContent = big === null ? '–' : Number.isInteger(big) ? big.toLocaleString('bg-BG') : fmt(big, 2)
       unitOut.textContent = big === 1 ? unitOut.dataset.one ?? '' : unitOut.dataset.many ?? ''
@@ -1746,6 +1753,8 @@ const embedResize = `<script>addEventListener('message',function(e){if(e.origin!
         row.append(dt, Object.assign(document.createElement('dd'), { textContent: value }))
         return row
       }))
+      if (rendered) { flash(out('big').parentElement as HTMLElement); flash(out('rows')) }
+      rendered = true
     }
 
     const update = () => {
