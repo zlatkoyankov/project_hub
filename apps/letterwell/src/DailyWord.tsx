@@ -417,7 +417,7 @@ export default function DailyWord({ language = 'bg' }: { language?: Language }) 
                   const mark = row.marks[i]
                   return (
                     <span key={i} role="img" aria-label={letter.trim() ? `${upper(letter)}${markLabel(mark)}` : t.empty}
-                      className={`daily-tile${letter.trim() ? ' is-filled' : ''}${mark ? ` is-${mark}` : ''}${r === revealRow ? ' is-revealing' : ''}`}
+                      className={`daily-tile${letter.trim() ? ' is-filled' : ''}${mark ? ` is-${mark}` : ''}${r === revealRow ? ' is-revealing' : ''}${won && r === revealRow ? ' is-won' : ''}`}
                       style={{ '--i': i } as CSSProperties}>{upper(letter.trim())}</span>
                   )
                 })}
