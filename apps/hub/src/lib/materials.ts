@@ -783,11 +783,17 @@ export const WOOD_SPECIES = [
   { label: 'Иглолистни (бор, смърч)', kwhPerStackedM3: 1450 },
 ] as const
 
-/** Wet wood spends heat on boiling off its water. */
+/** Wet wood spends heat on boiling off its water. The factor is the heat in one stacked m³ at that moisture divided by
+ *  the heat at 20% (the dry baseline above), from klimaaktiv (Austrian Energy Agency), Heizwerttabellen, Tabelle 1
+ *  "Heizwert je Raummeter Brennholz": hardwood 1.975 MWh at 20%, 1.856 at 25%, 1.616 at 35%, 1.257 at 50% (fresh), so
+ *  1.856 / 1.975 = 0.94, 1.616 / 1.975 = 0.82 and 1.257 / 1.975 = 0.64. Softwood and the mixed assortment give the same
+ *  ratios to two decimals. The LWF tables (Merkblatt 12) show a smaller loss per stacked m³ (about 10% at 50%), so
+ *  this is the more cautious of the two sources. */
 export const WOOD_MOISTURE = [
   { label: 'Сухи (под 20% влага, 1–2 години)', factor: 1 },
-  { label: 'Полусухи (20–30%, от една година)', factor: 0.85 },
-  { label: 'Сурови (над 30%, тази година)', factor: 0.65 },
+  { label: 'Полусухи (около 25%, от една година)', factor: 0.94 },
+  { label: 'Влажни (около 35%)', factor: 0.82 },
+  { label: 'Сурови (около 50%, току-що сечени)', factor: 0.64 },
 ] as const
 
 /** One stacked m³ holds about 0.7 m³ of solid wood; split wood thrown loose takes about 1.5 times the space
