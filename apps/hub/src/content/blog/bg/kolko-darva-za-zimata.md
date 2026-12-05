@@ -2,7 +2,7 @@
 title: 'Колко дърва или пелети за зимата: сметка по квадратура'
 description: 'Колко пространствени кубика дърва или тона пелети трябват за зимата според квадратурата и изолацията: формулата, пет примера и какво я променя най-много.'
 date: 2026-11-15
-updated: 2026-12-02
+updated: 2026-12-05
 lang: bg
 tags: [дърва, отопление]
 tool: firewood-calculator
@@ -33,7 +33,7 @@ tool: firewood-calculator
 | Апартамент | 0,85 първи или последен етаж, 0,7 среден | наша оценка |
 | Бук, сух | 1900 kWh в пр. м³ | LWF Merkblatt 20 |
 | Дъб, габър / акация / иглолистни | 2000 / 2100 / 1450 kWh в пр. м³ | по плътността им, LWF Merkblatt 12 |
-| Полусухи / сурови дърва | 0,85 / 0,65 от топлината | наша оценка |
+| Полусухи / влажни / сурови дърва | 0,94 / 0,82 / 0,64 от топлината (около 25% / 35% / 50% влага, спрямо 20%) | klimaaktiv, Heizwerttabellen, таблица 1 |
 | Печка | 70% ефективност | в рамките на изискването на ЕС (поне 65%), типична стойност |
 | Пелети | 4,7 kWh/кг | ENplus A1 изисква поне 4,6 kWh/кг |
 | Котел на пелети | 85% | наша типична стойност |
@@ -97,10 +97,11 @@ tool: firewood-calculator
 
 ## Източници
 
-Проверено на 15 ноември 2026 г.
+Проверено на 5 декември 2026 г.
 
 - Топлина в пространствен кубик, съотношения между кубиците: [LWF Merkblatt 20](https://lwf.bayern.de/mam/cms04/service/dateien/mb20_scheitholz_2025_rz_web_bf.pdf) и [LWF Merkblatt 12](https://lfl.bayern.de/mam/cms04/service/dateien/mb12_energiegehalt-2024_rz_web_bf.pdf) на Баварския институт за горите
+- Влагата на дървата: [klimaaktiv, Heizwerttabellen](https://www.klimaaktiv.at/dam/jcr:6bceb809-17bd-4d9f-88d0-9e9e4ee2ef87/Heizwerttabellen_Werkzeuge_2023%2004%2026.pdf), таблица 1 (топлина в пространствен кубик при 20%, 25%, 35% и 50% влага)
 - Калоричност на пелетите: [изисквания на ENplus](https://enplus-pellets.eu/wp-content/uploads/2023/11/Teil-III-Anforderungen-an-die-Pellet-Qualitat.pdf) (клас A1: поне 16,5 MJ/кг = 4,6 kWh/кг)
 - Ефективност на печките: [Регламент (ЕС) 2015/1185](http://data.europa.eu/eli/reg/2015/1185/oj) (поне 65%)
 - Цени на дърва и пелети: [Бизнес новините, септември 2026](https://businessnovinite.bg/bg-biznes/tok-gaz-darva-ili-peleti-koe-e-naj-evtinoto-otoplenie-v-balgarija-za-2026-g.html) и [Пелети Маркет](https://peletimarket.com/) (на сайта на Пелети Маркет дървесните пелети са 360–436 € за тон, а Бизнес новините дават 270–400 € за тон за септември 2026 г.)
-- Разход за отопление на м²: [ЕнЕфект и ОББ, Брошура за енергийно ефективен дом](https://www.ubb.bg/attachments/Product/227/download_bg/UBB-Eneffect-Digital-Broshure-260722-short-0509-1.pdf). Стойностите за различните видове жилища, районите, влагата и ефективността на котела са наши оценки.
+- Разход за отопление на м²: [ЕнЕфект и ОББ, Брошура за енергийно ефективен дом](https://www.ubb.bg/attachments/Product/227/download_bg/UBB-Eneffect-Digital-Broshure-260722-short-0509-1.pdf). Стойностите за различните видове жилища, районите и ефективността на котела са наши оценки.
