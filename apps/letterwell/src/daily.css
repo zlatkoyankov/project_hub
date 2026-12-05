@@ -465,6 +465,18 @@
   100% { transform: rotateX(0); }
 }
 
+/* A solved row hops once, one tile after the other, after the flip has finished (5 tiles: 4 x 0.25 s + 0.5 s). */
+.daily-tile.is-revealing.is-won {
+  animation: daily-flip 0.5s ease both, daily-hop 0.45s ease 1.55s;
+  animation-delay: calc(var(--i) * 0.25s), calc(1.55s + var(--i) * 0.08s);
+}
+
+@keyframes daily-hop {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-14px); }
+  70% { transform: translateY(2px); }
+}
+
 @keyframes daily-shake {
   0%, 100% { transform: translateX(0); }
   20%, 60% { transform: translateX(-6px); }
@@ -499,6 +511,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .daily-tile.is-revealing,
+  .daily-tile.is-revealing.is-won,
   .daily-row.is-shaking {
     animation: none;
   }
