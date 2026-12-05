@@ -445,6 +445,83 @@ describe('worked examples in the "In short" answers', () => {
   });
 });
 
+describe('reference tables on the mulch, concrete and square footage pages', () => {
+  const find = (slug: string) => CALCULATORS.find((item) => item.slug === slug)!;
+  const table = (slug: string, title: string) => find(slug).tables!.find((item) => item.title === title)!;
+  const rowsOf = (estimate: { rows: { label: string; value: number }[] }) => (label: string) => estimate.rows.find((item) => item.label === label)!.value;
+  const fixed = (value: number) => String(Number(value.toFixed(2)));
+  const faq = (slug: string, start: string) => find(slug).faqs.find((item) => item.question.startsWith(start))!.answer;
+
+  it('typical mulch beds match calculateMulch at 2, 3 and 4 inches with 10% waste', () => {
+    const rows = table('mulch-calculator', 'Typical beds by depth').rows;
+    expect(rows.length).toBe(5);
+    for (const [bed, area, two, three, four] of rows) {
+      const [length, width] = bed.replace(' ft', '').split(' × ').map(Number);
+      const at = (depth: number) => rowsOf(calculateMulch({ length, width, depth, waste: 10, price: 0 }));
+      expect(area).toBe(`${fixed(length * width)} sq ft`);
+      expect(two).toBe(`${fixed(at(2)('Volume with waste'))} cu yd`);
+      expect(three).toBe(`${fixed(at(3)('Volume with waste'))} cu yd`);
+      expect(four).toBe(`${fixed(at(4)('Volume with waste'))} cu yd`);
+    }
+  });
+
+  it('the mulch FAQs match the maths', () => {
+    expect((25 / 27).toFixed(2)).toBe('0.93');
+    expect(27 / (2 / 12)).toBe(162);
+    expect(27 / (3 / 12)).toBe(108);
+    expect(27 / (4 / 12)).toBe(81);
+    for (const text of ['162 sq ft', '108 sq ft', '81 sq ft']) expect(faq('mulch-calculator', 'How much ground')).toContain(text);
+    expect(faq('mulch-calculator', 'How do I convert cubic feet')).toContain('0.93 cu yd');
+  });
+
+  it('typical slabs match calculateConcrete at 4 and 6 inches with 10% waste', () => {
+    const rows = table('concrete-calculator', 'Typical slabs by thickness').rows;
+    expect(rows.length).toBe(5);
+    for (const [slab, area, volume, four, six] of rows) {
+      const [length, width] = slab.replace(' ft', '').split(' × ').map(Number);
+      const at = (depth: number) => rowsOf(calculateConcrete({ length, width, depth, waste: 10, price: 0 }));
+      expect(area).toBe(`${fixed(length * width)} sq ft`);
+      expect(volume).toBe(`${fixed(at(4)('Volume'))} cu ft`);
+      expect(four).toBe(`${fixed(at(4)('Volume with waste'))} cu yd`);
+      expect(six).toBe(`${fixed(at(6)('Volume with waste'))} cu yd`);
+    }
+  });
+
+  it('the concrete bag example uses the QUIKRETE yield of 0.60 cu ft per 80 lb bag', () => {
+    expect(27 / 0.6).toBe(45);
+    const cubicFeet = rowsOf(calculateConcrete({ length: 10, width: 10, depth: 4, waste: 0, price: 0 }))('Volume');
+    expect((cubicFeet / 0.6).toFixed(1)).toBe('55.6');
+    expect(Math.ceil(cubicFeet / 0.6)).toBe(56);
+    for (const text of ['0.60 cu ft', '27 ÷ 0.60 = 45', '33.33 cu ft', '55.6', '56 bags']) expect(faq('concrete-calculator', 'How many 80 lb bags')).toContain(text);
+  });
+
+  it('typical rooms in feet and metres match calculateArea', () => {
+    const feet = table('square-footage-calculator', 'Typical rooms in feet').rows;
+    expect(feet.length).toBe(6);
+    for (const [room, area, metres] of feet) {
+      const [length, width] = room.replace(' ft', '').split(' × ').map(Number);
+      const value = rowsOf(calculateArea([{ length, width, unit: 'ft' }]));
+      expect(area).toBe(`${fixed(value('Combined area'))} sq ft`);
+      expect(metres).toBe(`${fixed(value('Metric equivalent'))} m²`);
+    }
+    const metric = table('square-footage-calculator', 'Typical rooms in metres').rows;
+    expect(metric.length).toBe(5);
+    for (const [room, area, feetArea] of metric) {
+      const [length, width] = room.replace(' m', '').split(' × ').map(Number);
+      const value = rowsOf(calculateArea([{ length, width, unit: 'm' }]));
+      expect(area).toBe(`${fixed(length * width)} m²`);
+      expect(feetArea).toBe(`${fixed(value('Combined area'))} sq ft`);
+    }
+  });
+
+  it('the square footage conversion FAQs match the exact factors', () => {
+    expect((274 * 0.09290304).toFixed(2)).toBe('25.46');
+    expect((14 * 10.7639).toFixed(1)).toBe('150.7');
+    expect(faq('square-footage-calculator', 'How do I convert square feet')).toContain('25.46 m²');
+    expect(faq('square-footage-calculator', 'How do I convert square metres')).toContain('150.7 sq ft');
+  });
+});
+
 describe('reference tables on the laminate and adhesive pages', () => {
   const table = (slug: string, title: string) => CALCULATORS.find((item) => item.slug === slug)!.tables!.find((item) => item.title === title)!;
   const rowsOf = (estimate: { rows: { label: string; value: number }[] }) => (label: string) => estimate.rows.find((item) => item.label === label)!.value;

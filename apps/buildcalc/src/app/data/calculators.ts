@@ -110,6 +110,23 @@ export const CALCULATORS: CalculatorInfo[] = [
     faqs: [
       { question: 'How much concrete should I order?', answer: 'Use the adjusted volume as a starting estimate, then confirm the order quantity with your concrete supplier and account for site conditions.' },
       { question: 'Does this calculator size a foundation?', answer: 'No. It estimates volume only and does not replace structural engineering, code requirements, reinforcement design, or local construction guidance.' },
+      { question: 'How many 80 lb bags of concrete are in a cubic yard?', answer: 'The QUIKRETE data sheet in the sources above gives about 0.60 cu ft per 80 lb bag. One cubic yard is 27 cu ft, so 27 ÷ 0.60 = 45 bags. A 10 × 10 ft slab 4 in thick is 33.33 cu ft, which is 33.33 ÷ 0.60 = 55.6, so 56 bags before waste. Other brands and mixes yield differently.' },
+      { question: 'Why does the slab need extra concrete?', answer: 'Ground is rarely perfectly level, forms can bow, and some mix is spilled or left in the truck or mixer. The calculator adds a waste allowance, 10% by default, which you can change. Confirm the amount with your supplier.' },
+    ],
+    tables: [
+      {
+        title: 'Typical slabs by thickness',
+        intro: 'Volume and the amount to order with a 10% waste allowance, from this calculator’s formula.',
+        head: ['Slab', 'Area', '4 in volume', '4 in with 10%', '6 in with 10%'],
+        rows: [
+          ['4 × 4 ft', '16 sq ft', '5.33 cu ft', '0.22 cu yd', '0.33 cu yd'],
+          ['10 × 10 ft', '100 sq ft', '33.33 cu ft', '1.36 cu yd', '2.04 cu yd'],
+          ['12 × 12 ft', '144 sq ft', '48 cu ft', '1.96 cu yd', '2.93 cu yd'],
+          ['12 × 20 ft', '240 sq ft', '80 cu ft', '3.26 cu yd', '4.89 cu yd'],
+          ['20 × 20 ft', '400 sq ft', '133.33 cu ft', '5.43 cu yd', '8.15 cu yd'],
+        ],
+        note: 'The slab sizes, the two thicknesses and the 10% allowance are our own examples, not design values. The thickness a slab needs depends on its use and the ground, so confirm it with your supplier or a qualified engineer.',
+      },
     ],
   },
   {
@@ -126,6 +143,38 @@ export const CALCULATORS: CalculatorInfo[] = [
     faqs: [
       { question: 'Can I combine several rooms?', answer: 'Yes. Add a separate row for each rectangular space; the total is the sum of all room areas.' },
       { question: 'Does this handle L-shaped rooms?', answer: 'Not directly. Divide an irregular room into non-overlapping rectangles and add each section as a separate area.' },
+      { question: 'How do I convert square feet to square metres?', answer: 'Multiply by 0.09290304, which is exact (NIST SP 811). For example, 274 sq ft × 0.09290304 = 25.46 m².' },
+      { question: 'How do I convert square metres to square feet?', answer: 'Multiply by 10.7639, the inverse of the exact factor above. For example, a 4 × 3.5 m room is 14 m², which is 14 × 10.7639 = 150.7 sq ft.' },
+      { question: 'How do I find the area of a triangle or a circle?', answer: 'This calculator adds rectangles only. For a triangle use ½ × base × height and for a circle π × radius × radius (see the LibreTexts page in the sources above), or split the shape into rectangles and add them.' },
+    ],
+    tables: [
+      {
+        title: 'Typical rooms in feet',
+        intro: 'Area in square feet and in square metres, from this calculator’s formula.',
+        head: ['Room', 'Area', 'In square metres'],
+        rows: [
+          ['10 × 10 ft', '100 sq ft', '9.29 m²'],
+          ['10 × 12 ft', '120 sq ft', '11.15 m²'],
+          ['12 × 12 ft', '144 sq ft', '13.38 m²'],
+          ['12 × 15 ft', '180 sq ft', '16.72 m²'],
+          ['14 × 16 ft', '224 sq ft', '20.81 m²'],
+          ['20 × 20 ft', '400 sq ft', '37.16 m²'],
+        ],
+        note: 'The room sizes are our own examples. Square metres use the exact factor 1 sq ft = 0.09290304 m² (NIST SP 811).',
+      },
+      {
+        title: 'Typical rooms in metres',
+        intro: 'Area in square metres and in square feet, from this calculator’s formula.',
+        head: ['Room', 'Area', 'In square feet'],
+        rows: [
+          ['3 × 4 m', '12 m²', '129.17 sq ft'],
+          ['4 × 5 m', '20 m²', '215.28 sq ft'],
+          ['5 × 6 m', '30 m²', '322.92 sq ft'],
+          ['3.5 × 4.2 m', '14.7 m²', '158.23 sq ft'],
+          ['6 × 8 m', '48 m²', '516.67 sq ft'],
+        ],
+        note: 'The room sizes are our own examples. Square feet use 1 m = 1 ÷ 0.3048 ft, so 1 m² is about 10.7639 sq ft.',
+      },
     ],
   },
   {
@@ -139,6 +188,23 @@ export const CALCULATORS: CalculatorInfo[] = [
     faqs: [
       { question: 'What mulch depth should I use?', answer: 'The appropriate depth depends on mulch type, plants, and the purpose of the layer. Follow local horticultural guidance and avoid piling mulch against stems or trunks.' },
       { question: 'How many bags are in a cubic yard?', answer: 'Bag volumes vary. Divide the required cubic feet by the volume printed on the bag to estimate the number of bags, rounding up.' },
+      { question: 'How do I convert cubic feet to cubic yards?', answer: 'Divide by 27, because a yard is 3 feet and 3 × 3 × 3 = 27. A 10 × 10 ft bed 3 in deep is 25 cu ft, which is 25 ÷ 27 = 0.93 cu yd before waste.' },
+      { question: 'How much ground does one cubic yard of mulch cover?', answer: 'One cubic yard is 27 cu ft. Spread 2 in deep (one sixth of a foot) it covers 162 sq ft, 3 in deep it covers 108 sq ft and 4 in deep it covers 81 sq ft. The depth you choose is the main thing that changes how much you buy.' },
+    ],
+    tables: [
+      {
+        title: 'Typical beds by depth',
+        intro: 'Cubic yards to buy with a 10% waste allowance, from this calculator’s formula.',
+        head: ['Bed', 'Area', '2 in deep', '3 in deep', '4 in deep'],
+        rows: [
+          ['4 × 8 ft', '32 sq ft', '0.22 cu yd', '0.33 cu yd', '0.43 cu yd'],
+          ['5 × 10 ft', '50 sq ft', '0.34 cu yd', '0.51 cu yd', '0.68 cu yd'],
+          ['10 × 10 ft', '100 sq ft', '0.68 cu yd', '1.02 cu yd', '1.36 cu yd'],
+          ['10 × 20 ft', '200 sq ft', '1.36 cu yd', '2.04 cu yd', '2.72 cu yd'],
+          ['20 × 20 ft', '400 sq ft', '2.72 cu yd', '4.07 cu yd', '5.43 cu yd'],
+        ],
+        note: 'The bed sizes and the 10% allowance are our own examples. The depths follow the extension guidance in the sources above (2 to 3 in at Mississippi State, 3 to 4 in at UF/IFAS); the right depth depends on the mulch and the plants.',
+      },
     ],
   },
   {
