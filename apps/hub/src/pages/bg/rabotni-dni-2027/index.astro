@@ -6,8 +6,8 @@ import { orthodoxEaster } from '../../../lib/holidays'
 import { HOURS_PER_DAY, HOURS_PER_WEEK, workYear } from '../../../lib/workmonths'
 
 const YEAR = 2027
-const CHECKED = '2 декември 2026'
-const CHECKED_ISO = '2026-12-02'
+const CHECKED = '6 декември 2026'
+const CHECKED_ISO = '2026-12-06'
 const { months, totals } = workYear(YEAR)
 const NAMES = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември']
 const IDS = ['yanuari', 'fevruari', 'mart', 'april', 'may', 'yuni', 'yuli', 'avgust', 'septemvri', 'oktomvri', 'noemvri', 'dekemvri']
@@ -104,7 +104,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="note">Формула за всеки месец: <strong>работни дни = календарни дни − събота и неделя − официални почивни дни в делнични дни</strong>; <strong>работни часове = работни дни × {HOURS_PER_DAY}</strong>. Часовете са за пълно работно време при петдневна седмица (нормалната продължителност е {HOURS_PER_DAY} часа на ден и {HOURS_PER_WEEK} часа на седмица, чл. 136, ал. 1 КТ). При непълно или намалено работно време часовете са по-малко.</p>
+    <p class="note">Формула за всеки месец: <strong>работни дни = календарни дни − събота и неделя − официални почивни дни в делнични дни</strong>; <strong>работни часове = работни дни × {HOURS_PER_DAY}</strong>. Часовете са за пълно работно време при петдневна седмица (нормалната продължителност е {HOURS_PER_DAY} часа на ден и {HOURS_PER_WEEK} часа на седмица, чл. 136, ал. 1 и 3 КТ). При непълно или намалено работно време часовете са по-малко.</p>
   </section>
 
   <section>
@@ -141,7 +141,8 @@ const jsonLd = [
     <h2>Източници</h2>
     <ul>
       <li><a href="https://www.lex.bg/laws/ldoc/1594373121">Кодекс на труда (lex.bg)</a>: чл. 154, официалните празници и преместването им; чл. 136, нормалната продължителност на работното време</li>
-      <li><a href="https://en.wikipedia.org/wiki/Labour_law_in_Bulgaria">Wikipedia: Labour law in Bulgaria</a>: работен ден 8 часа и работна седмица 40 часа по чл. 136 КТ</li>
+      <li><a href="https://www.mlsp.government.bg/uploads/37/politiki/trud/zakonodatelstvo/eng/kt-eng-0824.pdf">Министерство на труда и социалната политика: Кодекс на труда, официален превод на английски (версия от август 2024)</a>: чл. 136, ал. 1 (петдневна седмица, нормална продължителност до 40 часа) и ал. 3 (до 8 часа на ден); чл. 154, ал. 1 и 2</li>
+      <li><a href="https://en.wikipedia.org/wiki/Labour_law_in_Bulgaria">Wikipedia: Labour law in Bulgaria</a>: същото в обобщение</li>
       <li><a href="https://kik-info.com/novini/noi/2-ri-yanuari-2017-g-e-neprisastven-den.4050.php">НОИ чрез kik-info: текстът на чл. 154, ал. 2 КТ (в сила от 2017 г.)</a></li>
       <li>Календарите за {YEAR} г. на kik-info, с които сверихме резултата: <a href="https://kik-info.com/spravochnik/calendar/2027/01/">януари (20 работни дни)</a>, <a href="https://kik-info.com/spravochnik/calendar/2027/02/">февруари (20)</a>, <a href="https://kik-info.com/spravochnik/calendar/2027/05/00/">май (17)</a> и <a href="https://kik-info.com/spravochnik/calendar/2027/12/25/">декември (20)</a></li>
       <li>Православен Великден {YEAR}, {show(easter, { day: 'numeric', month: 'long' })}: <a href="https://en.wikipedia.org/wiki/List_of_dates_for_Easter">Wikipedia: List of dates for Easter</a> и <a href="https://www.officeholidays.com/holidays/bulgaria/orthodox-easter-day">Office Holidays: Orthodox Easter Day в България</a></li>

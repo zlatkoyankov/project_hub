@@ -5,7 +5,7 @@
 // counted where EXTRA_DAYS_OFF lists them; for 2027 there is none yet.
 import { daysOff, type DayOff } from './holidays'
 
-/** Normal working time: 8 hours a day, 40 hours a week (Кодекс на труда, чл. 136, ал. 1). */
+/** Normal working time: up to 8 hours a day, five days and up to 40 hours a week (Кодекс на труда, чл. 136, ал. 3 and ал. 1; checked against the MLSP English translation, 6 Dec 2026). */
 export const HOURS_PER_DAY = 8
 export const HOURS_PER_WEEK = 40
 

@@ -8,8 +8,9 @@
 //
 // Rules used and where they come from. Sources were opened on 15 November 2026. The official texts on lex.bg,
 // nap.bg and mlsp.government.bg could NOT be opened from the build environment (blocked), so the rules below are
-// checked against published commentary that quotes the provisions, and the wording must be re-checked against the
-// consolidated texts before relying on the page:
+// checked against published commentary that quotes the provisions. On 6 December 2026 the КТ articles (176, 176а,
+// 177 ал. 1, 224 ал. 1) were also confirmed in the official English translation on mlsp.government.bg (version of
+// August 2024). The Bulgarian consolidated text and the Наредби (НСОРЗ, НРВПО) are still checked only through commentary:
 //  - КТ чл. 224, ал. 1: on termination the employee is entitled to money for unused paid annual leave, if the right
 //    is not time-barred (Труд и право, Innovires, strategy.bg consultation 5044 on НРВПО чл. 42).
 //  - КТ чл. 177, ал. 1: the base is the average daily gross pay of the last calendar month in which at least
@@ -27,7 +28,7 @@
 //  3. The daily rate is rounded to cents first, then multiplied by the days, and the total is rounded to cents.
 //     Days are not rounded: they are shown to two decimals. Payroll practice can differ by a few cents.
 
-export const LEAVE_CHECKED = '15 ноември 2026'
+export const LEAVE_CHECKED = '6 декември 2026'
 
 export interface LeaveSource {
   label: string
@@ -36,6 +37,7 @@ export interface LeaveSource {
 
 export const LEAVE_SOURCES: LeaveSource[] = [
   { label: 'Кодекс на труда, чл. 176, 176а, 177 и 224 (lex.bg): текстът на закона', href: 'https://www.lex.bg/laws/ldoc/1594373121' },
+  { label: 'Министерство на труда и социалната политика: Кодекс на труда, официален превод на английски (версия от август 2024): чл. 176 и 176а (отлагане и двегодишна давност), чл. 177, ал. 1 (среднодневно брутно възнаграждение), чл. 224, ал. 1 (парично обезщетение за неизползван отпуск)', href: 'https://www.mlsp.government.bg/uploads/37/politiki/trud/zakonodatelstvo/eng/kt-eng-0824.pdf' },
   { label: 'Наредба за структурата и организацията на работната заплата, чл. 17 и 18: брутното възнаграждение за месеца, разделено на отработените дни (текст в kik-info)', href: 'https://kik-info.com/normativna-baza/naredbi/nsorz/' },
   { label: 'Правителствен портал за обществени консултации (strategy.bg), проект на промени в Наредбата за работното време, почивките и отпуските: чл. 42, ал. 4, обезщетението по чл. 224, ал. 1 КТ е пропорционално на признатия трудов стаж', href: 'https://www.strategy.bg/bg/public-consultations/5044/export' },
   { label: 'Труд и право: „Обезщетението за неизползван платен годишен отпуск – изчисляване и изплащане“ (месецът с поне 10 работни дни, пропорционалност, един пълен месец стаж, давност по чл. 176а)', href: 'https://trudipravo.bg/izbrani-statii/obezshtetenieto-za-neizpolzvan-platen-godishen-otpusk-izchislyavane-i-izplashtane/' },
