@@ -23,7 +23,7 @@ import {
   convertCooking,
   roundCooking,
 } from '../lib/kitchen-en'
-import { LOAN_EXAMPLES, loanPayment } from '../lib/everyday'
+import { LOAN_EXAMPLES, addDays, compoundSavings, daysBetween, loanPayment, percent } from '../lib/everyday'
 import '../styles/tool.css'
 
 type Kind = 'percent' | 'dates' | 'loan' | 'savings' | 'kitchen'
@@ -74,6 +74,10 @@ interface Config {
   formHint: string
   selects: Select[]
   fields: Field[]
+  /** Worked tables under the calculator. Every figure must be computed with the calculator's own functions. */
+  examples?: { title: string; intro?: string; head: string[]; rows: string[][] }[]
+  /** Questions people ask; the answers repeat only what the page and its sources already state. */
+  faq?: { q: string; a: string }[]
 }
 
 // Cups to grams: the examples in the text are computed with the same function as the calculator.
@@ -88,6 +92,52 @@ const cupsButterUs = cupsExample(1, 'us-cup', 'butter')
 const cupsFlourMetric = cupsExample(1, 'metric-cup', 'flour')
 const cupsFlourOneAndHalf = cupsExample(1.5, 'metric-cup', 'flour')
 const cupsFlourOneAndHalfUs = cupsExample(1.5, 'us-cup', 'flour')
+
+// Tables and answers for the percent, date, loan and savings pages: computed with the same functions as the calculators.
+const num = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const pct = (value: number) => `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}%`
+const dateLong = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })
+const afterDiscount = (price: number, off: number) => percent('add', -off, price)!.value
+const discountTable = {
+  title: 'Price after a discount',
+  intro: 'The price is multiplied by (1 − percent ÷ 100), so 20% off a 50 price is 50 × 0.80 = 40. Amounts are in any currency, rounded to two decimals.',
+  head: ['Original price', '10% off', '15% off', '20% off', '25% off', '50% off'],
+  rows: [20, 50, 100, 250].map((price) => [num(price), ...[10, 15, 20, 25, 50].map((off) => num(afterDiscount(price, off)))]),
+}
+const changeTable = {
+  title: 'Percent change between two values',
+  intro: 'The change is divided by the old value: (new − old) ÷ old × 100. A rise and the fall that undoes it are different percentages.',
+  head: ['Old value', 'New value', 'Change', 'Percent change'],
+  rows: [[80, 100], [100, 80], [50, 75], [200, 150], [10, 9]].map(([from, to]) => {
+    const r = percent('change', from, to)!
+    return [num(from), num(to), `${r.extra! > 0 ? '+' : ''}${num(r.extra!)}`, `${r.value > 0 ? '+' : ''}${pct(r.value)}`]
+  }),
+}
+const dateAfterTable = {
+  title: 'The date 30, 60, 90 and 180 days after 1 March 2027',
+  intro: 'Days are added to the start date, with month lengths and leap years taken into account.',
+  head: ['Days after', 'Date'],
+  rows: [30, 60, 90, 180].map((days) => [`${days} days`, dateLong(addDays('2027-03-01', days)!)]),
+}
+const dateSpanTable = {
+  title: 'Days from 1 January 2027 to the start of each quarter',
+  intro: 'The start day counts and the end day does not, which is our own convention. Weekdays are Monday to Friday, before any holidays.',
+  head: ['To', 'Days', 'Weekdays (Mon–Fri)'],
+  rows: ['2027-04-01', '2027-07-01', '2027-10-01', '2028-01-01'].map((to) => {
+    const r = daysBetween('2027-01-01', to)!
+    return [dateLong(to), String(r.days), String(r.weekdays)]
+  }),
+}
+const savingsTable = {
+  title: 'What a monthly deposit grows to at 7% a year',
+  intro: 'Starting from zero, interest compounded monthly, deposits at the end of each month. The 7% is our own example rate, not a forecast: real returns change from year to year and are taxed and charged fees.',
+  head: ['Monthly deposit', '10 years', '20 years', '30 years'],
+  rows: [100, 200, 500].map((monthly) => [num(monthly), ...[10, 20, 30].map((years) => num(compoundSavings(0, monthly, 7, years)!.balance))]),
+}
+const yearSpan = daysBetween('2027-01-01', '2027-12-31')!
+const loanSample = loanPayment(25000, 7, 60)!
+const savingsSample = compoundSavings(10000, 200, 7, 20)!
+const savingsFlat = compoundSavings(10000, 0, 7, 20)!
 
 const CONFIGS: Record<Kind, Config> = {
   percent: {
@@ -119,6 +169,15 @@ const CONFIGS: Record<Kind, Config> = {
     ],
     checked: '15 November 2026',
     checkedIso: '2026-11-15',
+    examples: [discountTable, changeTable],
+    faq: [
+      { q: "How do I work out X% of a number?", a: "Divide the percent by 100 and multiply by the number. For example 15% of 200 is 15 ÷ 100 × 200 = 30." },
+      { q: "How do I calculate a percent increase or decrease?", a: "Subtract the old value from the new one and divide by the old value. Going from 80 to 100 is a 25% increase, because the change of 20 is divided by the old value, 80. The same formula is in the Eurostat glossary and on Math Is Fun." },
+      { q: "How do I take a discount off a price?", a: "Multiply the price by (1 − percent ÷ 100). A 50 price with 20% off costs 40. In the calculator, enter the discount with a minus sign, for example −15." },
+      { q: "Is 20% off and then 10% off the same as 30% off?", a: "No, it is 28% off. The second discount applies to the already reduced price, so 100 becomes 80 and then 72." },
+      { q: "If a price falls by 50%, how much must it rise to get back?", a: "By 100%. A fall of 50% halves the price, and doubling it again is a rise of 100%." },
+      { q: "What is the difference between a percent and a percentage point?", a: "A percentage point is the difference between two percentages. Going from 10% to 9% is a fall of 1 percentage point, but a fall of 10% of the old value." },
+    ],
     jsonName: 'Percentage calculator',
     formTitle: 'What to work out',
     formHint: 'Decimals are fine.',
@@ -165,6 +224,15 @@ const CONFIGS: Record<Kind, Config> = {
     ],
     checked: '15 November 2026',
     checkedIso: '2026-11-15',
+    examples: [dateAfterTable, dateSpanTable],
+    faq: [
+      { q: "How many days are there between two dates?", a: "The calculator counts whole days: the start day counts and the end day does not, so Monday to the next Monday is 7 days. To count both end days, add 1. This is our own convention, not a standard." },
+      { q: "How many days and weekdays are there in 2027?", a: `From 1 January to 31 December 2027 there are ${yearSpan.days} days (the end date is not counted), of which ${yearSpan.weekdays} are Monday to Friday.` },
+      { q: "What is the date 90 days after 1 March 2027?", a: `${dateLong(addDays("2027-03-01", 90)!)}. Days are added to the start date, with month lengths and leap years taken into account.` },
+      { q: "How are business days counted?", a: "Business days are the weekdays left after the holidays of the calendar you pick, the US federal holidays or the UK bank holidays (observed dates). For N business days later the start day is not counted. One-off days, such as a state funeral, are not included." },
+      { q: "Does the day I receive something count in a deadline?", a: "If a term says “within 14 days of receipt”, the day of receipt usually does not count. Check the contract or the law for the exact rule: the calculator is not legal advice." },
+      { q: "What is 3 business days after Wednesday 22 December 2027?", a: "Tuesday 28 December in the US, because Christmas is observed on Friday 24 December (5 U.S.C. § 6103 moves a Saturday holiday to the Friday before)." },
+    ],
     jsonName: 'Date calculator',
     formTitle: 'The dates',
     formHint: 'An empty date is filled in with today.',
@@ -207,6 +275,15 @@ const CONFIGS: Record<Kind, Config> = {
     ],
     checked: '24 November 2026',
     checkedIso: '2026-11-24',
+    faq: [
+      { q: "How is the monthly payment on a loan calculated?", a: `The payment is P × r ÷ (1 − (1 + r)^−n), where r is the annual rate divided by 12 and n is the number of months. A 25,000 loan at 7% a year over 5 years costs ${num(loanSample.payment)} a month. Over 60 payments you pay back ${num(loanSample.total)}, so the interest is ${num(loanSample.interest)}.` },
+      { q: "Why are early payments mostly interest?", a: "Every payment is the same, but the balance is highest at the start, so most of the early payment is interest. Later payments are mostly principal." },
+      { q: "Does a longer term save money?", a: "It lowers the monthly payment but raises the total interest. The table above shows the payment for 3, 5 and 7 years at the same amount." },
+      { q: "What is the difference between the interest rate and the APR?", a: "The APR includes the lender's fees, so compare loans by APR and not just by the rate (CFPB)." },
+      { q: "Does this work for a variable rate?", a: "No. The calculator is for a fixed rate. With a variable rate the payment changes with the index." },
+      { q: "Do extra payments help?", a: "Extra payments in the first years save the most interest, because the balance is highest then. Check whether your loan has a prepayment penalty." },
+      { q: "What is not included in the payment?", a: "Principal and interest only. Fees, insurance, taxes and escrow are not included; the APR on the offer shows the full cost." },
+    ],
     jsonName: 'Loan payment calculator',
     formTitle: 'The loan',
     formHint: 'Any currency. The rate is per year; the term is in years or months.',
@@ -248,6 +325,15 @@ const CONFIGS: Record<Kind, Config> = {
     ],
     checked: '12 November 2026',
     checkedIso: '2026-11-12',
+    examples: [savingsTable],
+    faq: [
+      { q: "How much will 10,000 plus 200 a month be worth in 20 years at 7%?", a: `${num(savingsSample.balance)}. You put in ${num(savingsSample.contributions)}; the other ${num(savingsSample.interest)} is interest. The 10,000 alone, without the monthly deposits, would grow to ${num(savingsFlat.balance)}.` },
+      { q: "How often is the interest compounded?", a: "Monthly: each month the balance earns the annual rate divided by 12, and the deposit is added at the end of the month. This is the same method as the SEC Investor.gov calculator with monthly compounding." },
+      { q: "What is the rule of 72?", a: "Divide 72 by the annual rate in percent to get the doubling time in years: at 4% about 18 years, at 7% about 10.3, at 8% about 9." },
+      { q: "What is APY and how does it differ from the rate?", a: "APY is the annual percentage yield, which includes compounding. 7% compounded monthly is an APY of about 7.23%." },
+      { q: "Why does starting early matter so much?", a: "With the same deposits, the extra years at the end add the most, because the balance is biggest then and the interest earns interest of its own." },
+      { q: "Does the result include tax and inflation?", a: "No. It is before tax and fees, at a fixed rate. Enter a lower rate to see a real, after-inflation estimate." },
+    ],
     jsonName: 'Compound interest calculator',
     formTitle: 'Your savings',
     formHint: 'Any currency. The rate is per year.',
@@ -429,6 +515,16 @@ const jsonLd = {
         </section>
       )}
 
+      {page.examples?.map((table, index) => (
+        <section class="tool-schedule tool-schedule--rates" aria-labelledby={`examples-title-${index}`}>
+          <h2 id={`examples-title-${index}`}>{table.title}</h2>
+          {table.intro && <p>{table.intro}</p>}
+          <div class="tool-schedule__wrap"><table><thead><tr>{table.head.map((cell) => <th>{cell}</th>)}</tr></thead><tbody>
+            {table.rows.map((row) => <tr>{row.map((cell) => <td>{cell}</td>)}</tr>)}
+          </tbody></table></div>
+        </section>
+      ))}
+
       <section class="tool-notes">
         <article>
           <h2>How it is calculated</h2>
@@ -447,6 +543,13 @@ const jsonLd = {
           {page.bg && <p class="tool-switch"><a href={page.bg} hreflang="bg">На български →</a></p>}
         </article>
       </section>
+
+      {page.faq && (
+        <section class="tool-faq" aria-labelledby="tool-faq-title">
+          <h2 id="tool-faq-title">Frequently asked questions</h2>
+          <dl>{page.faq.map((item) => (<><dt>{item.q}</dt><dd>{item.a}</dd></>))}</dl>
+        </section>
+      )}
 
       <RelatedTools lang="en" id={page.catalogId} />
 
