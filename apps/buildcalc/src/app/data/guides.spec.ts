@@ -94,6 +94,23 @@ describe('GUIDES', () => {
     expect(text).toContain(`${Math.ceil(row(plain, 'Volume') / 2)} bags`);
     expect(text).toContain(`${fmt(row(calculateMulch({ ...base, waste: 10 }).rows, 'Volume with waste'))} cu yd`);
   });
+  it('square footage and mulch FAQ answers match the maths', () => {
+    const faq = (slug: string) => GUIDES.find((g) => g.slug === slug)!.faq!.map((item) => item.a).join(' ');
+    const area = faq('square-footage-calculator-guide');
+    const room = calculateArea([{ length: 12, width: 14, unit: 'ft' }]).rows;
+    expect(area).toContain(`${fmt(row(room, 'Combined area'))} sq ft`.replace('.00', ''));
+    expect(area).toContain(`${fmt(row(room, 'Metric equivalent'))} m²`);
+    expect(area).toContain(`${fmt(row(calculateArea([{ length: 10.5, width: 12.25, unit: 'ft' }]).rows, 'Combined area'))} sq ft`);
+    const metric = calculateArea([{ length: 20, width: 1, unit: 'm' }]).rows;
+    expect(area).toContain(`${fmt(row(metric, 'Combined area'))} sq ft`);
+    const mulch = faq('mulch-calculator-guide');
+    const at = (depth: number, waste = 0) => calculateMulch({ length: 100, width: 1, depth, waste }).rows;
+    expect(mulch).toContain(`${row(at(3), 'Volume')} cu ft, which is ${fmt(row(at(3), 'Volume before waste'))} cu yd`);
+    expect(mulch).toContain(`${fmt(row(at(2), 'Volume'))} cu ft, or ${fmt(row(at(2), 'Volume before waste'))} cu yd`);
+    expect(27 / 2).toBe(13.5);
+    expect(27 / 3).toBe(9);
+    expect(mulch).toContain(`${fmt(row(calculateMulch({ length: 140, width: 1, depth: 3, waste: 10 }).rows, 'Volume with waste'))} cu yd`);
+  });
   it('flooring example matches calculateFlooring', () => {
     const text = guide('laminate-flooring-calculator-guide');
     const at = (waste: number) => calculateFlooring({ length: 14, width: 12, waste, boxArea: 20, baseboards: true, doorways: 1, doorWidth: 3, pieceLength: 8 }).rows;

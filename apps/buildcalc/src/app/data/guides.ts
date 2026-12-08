@@ -25,6 +25,8 @@ export interface Guide {
   sections: GuideSection[];
   example: GuideExample;
   mistakes: string[];
+  /** Short questions with answers. Numbers in them are recomputed in guides.spec.ts. */
+  faq?: { q: string; a: string }[];
   /** Where the figures in the guide come from. Shown with SOURCES_CHECKED. */
   sources: { label: string; href: string }[];
 }
@@ -195,6 +197,13 @@ export const GUIDES: Guide[] = [
       'Converting square meters with 3.28 (the factor for length) instead of 10.76 (the factor for area).',
       'Adding waste to the measured area and then again in the material calculator.',
     ],
+    faq: [
+      { q: 'How many square feet is a 12 × 14 ft room?', a: '12 × 14 = 168 sq ft, which is 15.61 m². Enter it as one row in the calculator and it converts the total.' },
+      { q: 'How do I measure a room that is 10 ft 6 in by 12 ft 3 in?', a: 'Convert the inches to feet first: 10 ft 6 in is 10.5 ft and 12 ft 3 in is 12.25 ft. The area is 10.5 × 12.25 = 128.63 sq ft. The calculator also takes feet and inches in separate fields, so you do not have to convert by hand.' },
+      { q: 'How many square feet is 20 square meters?', a: '20 × 10.76391 = 215.28 sq ft. Use 10.76 for area, not 3.28, which is the factor for length.' },
+      { q: 'How do I measure an L-shaped room?', a: 'Split it into two rectangles that do not overlap, work out each one and add them up, as in the example above: 120 sq ft plus 24 sq ft is 144 sq ft.' },
+      { q: 'Should I add waste to the measured area?', a: 'Not here. Keep the measured area clean and add the waste allowance once, in the material calculator, so it is not counted twice.' },
+    ],
     sources: [NIST],
   },
   {
@@ -222,6 +231,13 @@ export const GUIDES: Guide[] = [
       'Spreading deeper than planned. Four inches instead of three needs a third more mulch.',
       'Piling mulch against trunks and stems.',
       'Comparing bag prices without checking the bag volume.',
+    ],
+    faq: [
+      { q: 'How much mulch do I need for 100 square feet?', a: 'At 3 inches deep, 100 sq ft needs 25 cu ft, which is 0.93 cu yd. At 2 inches it is 16.67 cu ft, or 0.62 cu yd. Mississippi State University Extension recommends 2 to 3 inches for landscape beds.' },
+      { q: 'How many bags of mulch are in a cubic yard?', a: 'A cubic yard is 27 cu ft, so it is 13.5 bags of 2 cu ft (buy 14) or 9 bags of 3 cu ft. Check the volume printed on the bag, because sizes differ between brands.' },
+      { q: 'Is bulk mulch cheaper than bags?', a: 'Often, for larger areas, but delivery minimums and charges apply. Compare prices per cubic foot, not per bag.' },
+      { q: 'Should I add an allowance for curved beds?', a: 'Treat a curved bed as the rectangle around it, which slightly overestimates and acts as a margin. With a 10% allowance the two-bed example above comes to 1.43 cu yd instead of 1.30.' },
+      { q: 'Does mulch need topping up?', a: 'Mulch settles and breaks down, so beds usually need a thinner top-up later rather than a full new layer. Keep it away from trunks and stems.' },
     ],
     sources: [
       { label: 'Mississippi State University Extension: 2 to 3 inches of mulch for landscape beds', href: 'https://extension.msstate.edu/news/southern-gardening/2022/use-mulch-for-beauty-and-weed-temperature-control' },
