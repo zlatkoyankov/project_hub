@@ -33,4 +33,20 @@ describe('wood moisture factors', () => {
     expect(cubes[0]).toBeCloseTo(11200 / (1900 * 0.7), 1)
     expect(cubes[3]).toBeCloseTo(11200 / (1900 * 0.64 * 0.7), 1)
   })
+
+  it('weigh wet wood like the same dry matter plus its water (our own check, within 3%)', () => {
+    // Per stacked m³ the dry matter is fixed: weight at water share w = weight at 20% × 0.8 / (1 − w).
+    const water = [0.2, 0.25, 0.35, 0.5]
+    const dryTonnes = estimateFuelAmount({ ...base, moisture: 0 })!
+    const dryPerStacked = dryTonnes.tonnes / dryTonnes.stacked
+    for (let i = 1; i < water.length; i++) {
+      const wet = estimateFuelAmount({ ...base, moisture: i })!
+      const perStacked = wet.tonnes / wet.stacked
+      const expected = (dryPerStacked * 0.8) / (1 - water[i])
+      expect(Math.abs(perStacked / expected - 1)).toBeLessThan(0.03)
+    }
+    // dry beech: 1900 kWh ÷ 4 kWh/kg = 475 kg per stacked m³; fresh: 475 ÷ 0.64 = 742 kg
+    expect(dryPerStacked * 1000).toBeCloseTo(475, 0)
+    expect((estimateFuelAmount({ ...base, moisture: 3 })!.tonnes / estimateFuelAmount({ ...base, moisture: 3 })!.stacked) * 1000).toBeCloseTo(742, 0)
+  })
 })

@@ -847,6 +847,11 @@ export function estimateFuelAmount(input: FuelAmountInput): FuelAmountEstimate |
   const species = WOOD_SPECIES[input.species] ?? WOOD_SPECIES[0]
   const moisture = WOOD_MOISTURE[input.moisture] ?? WOOD_MOISTURE[0]
   const stacked = demand / (species.kwhPerStackedM3 * moisture.factor * efficiency)
+  // Weight. `stacked` already counts the extra cubes needed for wet wood (÷ factor); the ÷ factor below turns the
+  // weight of dry wood per stacked m³ into the weight of wet wood per stacked m³. Our own check (wood.spec.ts): one
+  // stacked m³ holds the same dry matter at any moisture, so the wet weight is the 20% weight × 0.8 / (1 − water share)
+  // (water share = water ÷ total weight, the klimaaktiv "Wassergehalt"); 1 / factor is within about 3% of that
+  // (1.56 against 1.60 at 50%). It is an estimate, not a measured figure.
   return {
     demand, stacked, solid: stacked * STACKED_TO_SOLID, loose: stacked * STACKED_TO_LOOSE,
     tonnes: (stacked * species.kwhPerStackedM3) / WOOD_KWH_PER_KG / 1000 / moisture.factor,
