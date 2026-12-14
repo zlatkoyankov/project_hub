@@ -99,6 +99,13 @@ export const GUIDES: Guide[] = [
       'Buying for the exact decimal. Paint comes in whole cans, and a few extra ounces are better than a second trip and a colour that does not match.',
       'Using the best-case coverage for a textured or unpainted wall.',
     ],
+    faq: [
+      { q: 'How much paint do I need for a 12 × 12 ft room with 8 ft walls?', a: 'The perimeter is 48 ft, so the gross wall area is 384 sq ft. With two coats and 350 sq ft per gallon that is 768 ÷ 350 = 2.19 gallons, so buy 3. Subtract doors and windows first if you want a tighter number.' },
+      { q: 'How many square feet does a gallon of paint cover?', a: 'Sherwin-Williams gives about 350 to 400 sq ft per gallon for one coat. The calculator starts at 350, the lower end, and you can enter the figure from your own can.' },
+      { q: 'Do I subtract doors and windows?', a: 'Yes. In the bedroom example the openings take the net area from 416 sq ft down to 365 sq ft. Small openings can stay in as a margin if you prefer to round up.' },
+      { q: 'How many litres is that?', a: 'The bedroom example needs 2.09 gallons. At 3.785 litres per gallon that is about 7.9 litres, and in practice you buy the next whole can size.' },
+      { q: 'Do I need primer or a third coat?', a: 'It depends on the surface and the colour. Fresh plaster, a porous wall or a strong colour change may need a primer or a third coat; the paint’s instructions say which. Estimate the primer separately, with its own coverage.' },
+    ],
     sources: [
       { label: 'Sherwin-Williams: a gallon covers about 350 to 400 sq ft', href: 'https://www.sherwin-williams.com/en-us/color/color-tools/paint-calculator' },
       NIST,
@@ -130,6 +137,13 @@ export const GUIDES: Guide[] = [
       'Using a straight-layout allowance for a diagonal or herringbone pattern.',
       'Mixing boxes from different batches, which can show as a visible change in shade.',
       'Not checking how many tiles a box actually holds. Two boxes of the same size can cover different areas.',
+    ],
+    faq: [
+      { q: 'How many 12 × 12 in tiles do I need for 100 sq ft?', a: 'With a 1/8 in joint one tile covers 1.021 sq ft, so 100 ÷ 1.021 = 97.9 tiles. Adding 10% waste gives 107.7, so buy 108 tiles. At 10 tiles per box that is 11 boxes.' },
+      { q: 'How much waste should I add?', a: 'Tile retailers put it at about 10% for a straight layout, 15% for a diagonal one and up to 20% for herringbone. For the 100 sq ft floor, 15% means 113 tiles and 20% means 118 tiles.' },
+      { q: 'Does the grout joint change the count?', a: 'Yes. Each tile covers its face plus half a joint on every side, so a 12 in tile with a 1/8 in joint covers 1.021 sq ft instead of 1. The difference grows with smaller tiles and wider joints.' },
+      { q: 'Should I buy extra tiles for later repairs?', a: 'It is a good idea to keep a few spare tiles from the same lot, because shade and size can differ slightly between production runs.' },
+      { q: 'Is the calculation the same for walls?', a: 'The method is the same: the area to tile divided by the area of one tile with its joint. Subtract windows and doors, and use the higher waste allowance if the wall has many cuts or niches.' },
     ],
     sources: [
       { label: 'Tiles UK: 10% waste for a straight layout, 15% diagonal, up to 20% herringbone', href: 'https://tiles.uk.com/how-many-tiles-do-i-need/' },
@@ -163,6 +177,13 @@ export const GUIDES: Guide[] = [
       'Dividing cubic feet by 9 instead of 27. Nine converts square feet to square yards, not volume.',
       'Forgetting thickened edges, footings or steps.',
       'Treating the estimate as a design. It does not size reinforcement, the mix or the base; that is for local code and a qualified contractor.',
+    ],
+    faq: [
+      { q: 'How much concrete do I need for a 10 × 10 ft slab, 4 in thick?', a: 'The volume is 10 × 10 × 4 ÷ 12 = 33.33 cu ft, which is 1.23 cu yd. Add an allowance for uneven ground and spillage before you order.' },
+      { q: 'How many 80 lb bags make one cubic yard?', a: 'One cubic yard is 27 cu ft, and an 80 lb bag makes about 0.6 cu ft, so 27 ÷ 0.6 = 45 bags. For anything bigger than a small pad a delivered load is usually less work.' },
+      { q: 'How much more concrete does a 6 in slab need than a 4 in slab?', a: 'For a 12 × 10 ft slab, 4 in is 1.48 cu yd and 6 in is 2.22 cu yd, so a 6 in slab needs half as much again. The thickness depends on the load, so check the guidance for your use and local code.' },
+      { q: 'Do I add extra for waste?', a: 'A modest allowance is sensible: subgrades are rarely flat, forms bow slightly and some concrete stays in the truck. The calculator lets you set the percentage, and your supplier can say what is usual.' },
+      { q: 'Can I use the calculator for footings and steps?', a: 'Yes, but work each one out as its own rectangle and add the volumes. The calculator does not size reinforcement or footings; that is for local code and a qualified contractor.' },
     ],
     sources: [
       NIST,
@@ -391,6 +412,13 @@ export const GUIDES: Guide[] = [
       'Mixing up centimeters and millimeters: 5 cm is 50 mm, which needs ten times as much as 5 mm.',
       'Starting a self-leveling pour without all the bags on site.',
     ],
+    faq: [
+      { q: 'How many bags of cement screed do I need for 20 m² at 50 mm?', a: 'Cement screed is about 2.0 kg/m² per mm, so 20 × 50 × 2.0 = 2,000 kg. With a 5% allowance that is 2,100 kg, which is 84 bags of 25 kg.' },
+      { q: 'How much self-leveling compound for 20 m² at 3 mm?', a: 'At 1.6 kg/m² per mm, 20 × 3 × 1.6 = 96 kg. With 5% that is 100.8 kg, so 5 bags of 25 kg. The fifth bag is mostly spare, which is useful because a pour cannot stop halfway.' },
+      { q: 'How much gypsum plaster for 30 m² of wall at 10 mm?', a: 'Gypsum plaster is about 1.0 kg/m² per mm (Knauf MP 75: about 10 kg/m² at 10 mm), so 30 × 10 × 1.0 = 300 kg. With 5% that is 315 kg, or 13 bags of 25 kg.' },
+      { q: 'How do I get the average thickness of an uneven floor?', a: 'Measure the depth at several points with a laser or a long level and take the average. The deepest point alone overestimates and the shallowest underestimates.' },
+      { q: 'Is 5 cm the same as 5 mm?', a: 'No. 5 cm is 50 mm and needs ten times as much material as 5 mm, so check the unit before you enter the thickness.' },
+    ],
     sources: [...sourcesOf('screed-plaster-calculator')],
   },
   {
@@ -419,6 +447,13 @@ export const GUIDES: Guide[] = [
       'Using the minimum number of anchors everywhere, including corners and tall walls where the fixing plan asks for more.',
       'Counting the boards but not the system: adhesive and base coat weigh several times as much as the boards.',
       'Choosing the thickness from the calculator instead of from the energy requirements.',
+    ],
+    faq: [
+      { q: 'How many EPS boards do I need for 50 m² of wall?', a: 'A 1 × 0.5 m board covers 0.5 m². With a 5% allowance 50 m² becomes 52.5 m², so 52.5 ÷ 0.5 = 105 boards.' },
+      { q: 'How many XPS boards for the same wall?', a: 'A 1.25 × 0.6 m board covers 0.75 m², so 52.5 ÷ 0.75 = 70 boards. The board size changes the count but not the area to cover.' },
+      { q: 'How much adhesive, base coat and mesh for 50 m²?', a: 'With Ceresit’s rates of about 5.0 kg/m² of adhesive and 4.0 kg/m² of base coat, 50 m² needs about 250 kg of adhesive and 200 kg of base coat. Mesh at 1.1 m² per m² is 55 m².' },
+      { q: 'How many anchors do I need?', a: 'The minimum in the approval used here is 6 anchors per m², so 50 m² needs at least 300. Corners, edges and tall walls usually need more; follow the fixing plan of the system you buy.' },
+      { q: 'How thick should the insulation be?', a: 'The calculator counts boards for the thickness you choose and does not size the insulation. The thickness depends on the climate, the wall and the energy rules where you live, so check the U-value you need first.' },
     ],
     sources: [...sourcesOf('insulation-board-calculator')],
   },
