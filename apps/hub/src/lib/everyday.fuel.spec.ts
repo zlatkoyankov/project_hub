@@ -7,9 +7,9 @@ describe('tripFuelCost', () => {
     const result = tripFuelCost({ distance: 200, roundTrip: true, consumption: 7, price: FUEL_PRICES_EUR.petrol, people: 2 })!
     expect(result.km).toBe(400)
     expect(result.litres).toBe(28)
-    expect(result.fuel).toBe(44.94)
-    expect(result.perPerson).toBe(22.47)
-    expect(result.per100km).toBe(11.24)
+    expect(result.fuel).toBe(39.96)
+    expect(result.perPerson).toBe(19.98)
+    expect(result.per100km).toBe(9.99)
   })
 
   it('adds tolls before splitting and handles one way', () => {
