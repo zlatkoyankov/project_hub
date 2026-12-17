@@ -337,14 +337,14 @@ export function sickPay(input: SickPayInput, countWorkdays: (from: string, to: s
 }
 
 // Fuel for a trip (/bg/razhod-na-gorivo/).
-// Average pump prices in Bulgaria, all taxes included, for the week to 2 November 2026, from the
-// European Commission's Weekly Oil Bulletin (petrol and diesel, as reported by fuel-prices.eu) and
-// the bulletin's LPG figure (as reported by fuelwide.com). They are defaults: the form shows them
+// Average pump prices in Bulgaria, all taxes included, for the week to 7 December 2026 (petrol and diesel),
+// from the European Commission's Weekly Oil Bulletin as reported by fuel-prices.eu; the LPG figure is
+// still the bulletin's week to 2 November 2026 (fuelwide.com), because no December LPG figure was found. They are defaults: the form shows them
 // and the user types the price at their own station.
-export const FUEL_PRICES_EUR = { petrol: 1.605, diesel: 1.893, lpg: 0.641 } as const
-export const FUEL_PRICES_CHECKED = '13 ноември 2026'
-/** The week the prices are for. Re-check monthly (next: 13 December 2026) and update both dates. */
-export const FUEL_PRICES_WEEK = '2026-11-02'
+export const FUEL_PRICES_EUR = { petrol: 1.427, diesel: 1.758, lpg: 0.641 } as const
+export const FUEL_PRICES_CHECKED = '17 декември 2026'
+/** The week the prices are for. Re-check monthly (next: mid-January 2027) and update both dates. */
+export const FUEL_PRICES_WEEK = '2026-12-07'
 
 export interface TripFuelInput {
   /** One way, in km. */
