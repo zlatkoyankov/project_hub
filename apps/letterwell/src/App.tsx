@@ -81,11 +81,11 @@ function App({ language }: { language: Language }) {
   const [visibleCount, setVisibleCount] = useState(maxResultsOnPage)
   const [searchHistory, setSearchHistory] = useState<SearchHistoryEntry[]>([])
   const text = language === 'bg' ? {
-    tagline: 'Търсачка за български думи',
+    tagline: 'Помощник за игра на думи',
     titleFirst: 'Твоите букви.',
     titleSecond: 'Нови ',
     titleEmphasis: 'възможности.',
-    description: 'Разбъркай буквите и открий думите, които се крият в тях.',
+    description: 'Помощник за игра на думи: въведи буквите си и виж всички български думи, които могат да се напишат с тях.',
     enterLetters: 'ВЪВЕДИ БУКВИТЕ',
     placeholder: 'например триъгълник или к?и?а',
     findWords: 'Намери думи',
