@@ -5,6 +5,7 @@ date: 2026-11-04
 lang: en
 tags: [home, energy, heating]
 tool: energy-cost-calculator
+translation: bg/kolko-tok-harchi-elektricheska-pechka
 ---
 
 A plug-in heater is the quickest way to warm a cold room, and also one of the easiest ways to push up an electricity bill without noticing. The good news is that its running cost is simple to work out. You need three numbers: the heater's power, how long it runs and the price you pay for electricity.
