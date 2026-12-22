@@ -20,6 +20,8 @@ export interface FinderQuery {
   min: number
   max: number
   all?: boolean
+  /** Words that contain every typed letter and may have others too, instead of words built only from the rack. */
+  others?: boolean
   startsWith?: string
   endsWith?: string
   contains?: string
@@ -36,13 +38,28 @@ export function canBuildWord(word: string, letterCounts: Map<string, number>, re
   return true
 }
 
+/** True when the word has every letter of the rack, each at least as many times as it was typed. */
+export function hasAllLetters(word: string, letterCounts: Map<string, number>) {
+  const left = new Map(letterCounts)
+  let missing = [...letterCounts.values()].reduce((sum, count) => sum + count, 0)
+  if (word.length < missing) return false
+  for (const character of word) {
+    const count = left.get(character) ?? 0
+    if (count === 0) continue
+    left.set(character, count - 1)
+    missing -= 1
+  }
+  return missing === 0
+}
+
 function matchesLetterFilters(word: string, startsWith = '', endsWith = '', contains = '') {
   return (!startsWith || word.startsWith(startsWith)) && (!endsWith || word.endsWith(endsWith)) && (!contains || word.includes(contains))
 }
 
 /**
  * With a "?" in the box the words come from the crossword helper's findMatches (the length is the pattern's);
- * otherwise they are the words that can be built from the rack, within the length limits.
+ * otherwise they are the words that can be built from the rack (or, with `others`, that contain the whole rack),
+ * within the length limits.
  */
 export function searchWords(words: string[], query: FinderQuery): string[] {
   const { input, exclude = '', startsWith, endsWith, contains } = query
@@ -53,13 +70,14 @@ export function searchWords(words: string[], query: FinderQuery): string[] {
   }
   const counts = new Map<string, number>()
   for (const char of input) counts.set(char, (counts.get(char) ?? 0) + 1)
-  const min = query.all ? input.length : query.min
-  const max = query.all ? input.length : query.max
+  const exact = Boolean(query.all) && !query.others
+  const min = exact ? input.length : query.min
+  const max = exact ? input.length : query.max
   return words.filter(
     (word) =>
       word.length >= min &&
       word.length <= max &&
-      canBuildWord(word, counts, Boolean(query.all)) &&
+      (query.others ? hasAllLetters(word, counts) : canBuildWord(word, counts, exact)) &&
       avoidsLetters(word, banned) &&
       matchesLetterFilters(word, startsWith, endsWith, contains),
   )

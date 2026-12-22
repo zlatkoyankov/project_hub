@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowDownAZ, ArrowUpNarrowWide, Check, Copy, Search, Shuffle, Sparkles } from 'lucide-react'
 import { track } from '@zyankov/design-system/analytics'
 import './App.css'
@@ -61,9 +61,11 @@ const artTileColors = ['tile-coral', 'tile-yellow', 'tile-blue', 'tile-white', '
 function App({ language }: { language: Language }) {
   const [letters, setLetters] = useState('')
   const [minimumLength, setMinimumLength] = useState(2)
-  const [maximumLength, setMaximumLength] = useState(12)
+  const [maximumLength, setMaximumLength] = useState(MAX_FINDER_INPUT)
   const [randomLetterCount, setRandomLetterCount] = useState(7)
   const [requireAllLetters, setRequireAllLetters] = useState(false)
+  const [withOthers, setWithOthers] = useState(false)
+  const resultsRef = useRef<HTMLElement>(null)
   const [startsWithLetter, setStartsWithLetter] = useState('')
   const [endsWithLetter, setEndsWithLetter] = useState('')
   const [containsLetter, setContainsLetter] = useState('')
@@ -82,10 +84,18 @@ function App({ language }: { language: Language }) {
   const [searchHistory, setSearchHistory] = useState<SearchHistoryEntry[]>([])
   const text = language === 'bg' ? {
     tagline: 'Помощник за игра на думи',
-    titleFirst: 'Твоите букви.',
-    titleSecond: 'Нови ',
-    titleEmphasis: 'възможности.',
-    description: 'Помощник за игра на думи: въведи буквите си и виж всички български думи, които могат да се напишат с тях.',
+    titleFirst: 'Помощник за ',
+    titleSecond: '',
+    titleEmphasis: 'игра на думи',
+    description: 'Въведи буквите си и виж всички български думи, които могат да се напишат с тях.',
+    gameType: 'Какви думи',
+    onlyThese: 'Само тези букви',
+    theseAndOthers: 'Тези и други',
+    quickLength: 'Дължина',
+    anyLength: 'Без значение',
+    rangeLength: (min: number, max: number) => `${min}–${max} букви`,
+    exactLength: (length: number) => `${length} букви`,
+    wordsWithLetters: 'ДУМИ С ТВОИТЕ БУКВИ',
     enterLetters: 'ВЪВЕДИ БУКВИТЕ',
     placeholder: 'например триъгълник или к?и?а',
     findWords: 'Намери думи',
@@ -151,10 +161,18 @@ function App({ language }: { language: Language }) {
     copy: 'Копирай',
   } : {
     tagline: 'Your English word finder',
-    titleFirst: 'Your letters.',
+    titleFirst: 'Your letters. ',
     titleSecond: 'New ',
     titleEmphasis: 'possibilities.',
     description: 'Mix up your letters and discover the English words hiding inside.',
+    gameType: 'Which words',
+    onlyThese: 'Only these letters',
+    theseAndOthers: 'These and others',
+    quickLength: 'Length',
+    anyLength: 'Any length',
+    rangeLength: (min: number, max: number) => `${min}–${max} letters`,
+    exactLength: (length: number) => `${length} letters`,
+    wordsWithLetters: 'WORDS WITH YOUR LETTERS',
     enterLetters: 'ENTER YOUR LETTERS',
     placeholder: 'e.g. triangle or c?o?s',
     findWords: 'Find words',
@@ -223,6 +241,7 @@ function App({ language }: { language: Language }) {
 
   const normalizedLetters = letters.toLocaleLowerCase(language === 'bg' ? 'bg-BG' : 'en')
   const patternMode = hasGaps(letters)
+  const lengthIsOpen = minimumLength === 2 && maximumLength === MAX_FINDER_INPUT
   const availableLetters = [...new Set(normalizedLetters)].filter((char) => char !== '?')
   useEffect(() => {
     const locale = language === 'bg' ? 'bg_BG' : 'en_US'
@@ -252,9 +271,10 @@ function App({ language }: { language: Language }) {
     }
   }, [language, pageMetadata])
 
+  // Words made from the rack: longest first. Words with other letters too: shortest first, closest to what was typed.
   const sortedWords = [...words].sort((first, second) =>
     sortOrder === 'longest'
-      ? second.length - first.length || first.localeCompare(second, language === 'bg' ? 'bg' : 'en')
+      ? (withOthers ? first.length - second.length : second.length - first.length) || first.localeCompare(second, language === 'bg' ? 'bg' : 'en')
       : first.localeCompare(second, language === 'bg' ? 'bg' : 'en'),
   )
   const lengthCounts = new Map<number, number>()
@@ -301,6 +321,7 @@ function App({ language }: { language: Language }) {
         min: minimumLength,
         max: maximumLength,
         all: requireAllLetters,
+        others: withOthers,
         startsWith: startsWithLetter,
         endsWith: endsWithLetter,
         contains: containsLetter,
@@ -314,12 +335,22 @@ function App({ language }: { language: Language }) {
       ].slice(0, 5))
       setHasSearched(true)
       // Only the language, counts and whether a pattern or leave-out letters were used; the letters themselves never leave the browser.
-      track('word_search', { language, letters: normalizedLetters.length, results: matches.length, pattern: patternMode, exclude: excludeLetters.length > 0 })
+      track('word_search', { language, letters: normalizedLetters.length, results: matches.length, pattern: patternMode, exclude: excludeLetters.length > 0, others: withOthers && !patternMode })
+      showResults()
     } catch (searchError) {
       setError(searchError instanceof Error ? searchError.message : language === 'bg' ? 'Възникна неочаквана грешка.' : 'Something unexpected happened.')
     } finally {
       setIsSearching(false)
     }
+  }
+
+  /** On a phone the results sit far below the letters box, so bring them into view after a search. */
+  function showResults() {
+    if (!window.matchMedia('(max-width: 600px)').matches) return
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    // After the new results and the search history are on the page: both change the layout above.
+    window.setTimeout(() => resultsRef.current?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }), 60)
   }
 
   async function copyWord(word: string) {
@@ -389,6 +420,43 @@ function App({ language }: { language: Language }) {
               onChange={(event) => updateLetters(event.target.value)}
               aria-describedby="letters-hint"
             />
+            <div className="hero-options">
+              <label>
+                <span>{text.gameType}</span>
+                <select
+                  value={withOthers ? 'others' : 'only'}
+                  disabled={patternMode}
+                  onChange={(event) => {
+                    const others = event.target.value === 'others'
+                    setWithOthers(others)
+                    if (others) setRequireAllLetters(false)
+                    clearResults()
+                  }}
+                >
+                  <option value="only">{text.onlyThese}</option>
+                  <option value="others">{text.theseAndOthers}</option>
+                </select>
+              </label>
+              <label>
+                <span>{text.quickLength}</span>
+                <select
+                  value={minimumLength === maximumLength ? minimumLength : lengthIsOpen ? 'any' : 'range'}
+                  disabled={requireAllLetters || patternMode}
+                  onChange={(event) => {
+                    const length = Number(event.target.value)
+                    setMinimumLength(length || 2)
+                    setMaximumLength(length || MAX_FINDER_INPUT)
+                    clearResults()
+                  }}
+                >
+                  <option value="any">{text.anyLength}</option>
+                  {minimumLength !== maximumLength && !lengthIsOpen && <option value="range" disabled>{text.rangeLength(minimumLength, maximumLength)}</option>}
+                  {Array.from({ length: MAX_FINDER_INPUT - 1 }, (_, index) => index + 2).map((length) => (
+                    <option key={length} value={length}>{text.exactLength(length)}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
             <button className="hero-search-button zy-cta" type="submit" disabled={!normalizedLetters || isSearching}>
               {isSearching ? text.findingWords : text.findWords}
             </button>
@@ -580,7 +648,7 @@ function App({ language }: { language: Language }) {
             <label className="setting-toggle">
               <input
                 type="checkbox"
-                disabled={patternMode}
+                disabled={patternMode || withOthers}
                 checked={requireAllLetters}
                 onChange={(event) => {
                   setRequireAllLetters(event.target.checked)
@@ -598,7 +666,7 @@ function App({ language }: { language: Language }) {
             <p className="dictionary-note">{language === 'bg' ? 'Търсенето използва локален български речник.' : 'Search runs locally using an English word list.'}</p>
           </form>
 
-          <section className="results" aria-live="polite" aria-busy={isSearching}>
+          <section className="results" ref={resultsRef} aria-live="polite" aria-busy={isSearching}>
             <div className="results-header">
               <div className="control-heading results-heading">
                 <span className="step-number">03</span>
@@ -694,7 +762,7 @@ function App({ language }: { language: Language }) {
                     ><span>{length} {language === 'bg' ? 'букви' : 'letters'}</span><small>{lengthCounts.get(length)}</small></button>
                   ))}
                 </div>
-                <div className="result-meta"><span>{language === 'bg' ? 'ДУМИ, КОИТО МОЖЕШ ДА НАПРАВИШ' : 'WORDS YOU CAN MAKE'}</span><span>{Math.min(filteredWords.length, visibleCount)} / {filteredWords.length}</span></div>
+                <div className="result-meta"><span>{withOthers || patternMode ? text.wordsWithLetters : language === 'bg' ? 'ДУМИ, КОИТО МОЖЕШ ДА НАПРАВИШ' : 'WORDS YOU CAN MAKE'}</span><span>{Math.min(filteredWords.length, visibleCount)} / {filteredWords.length}</span></div>
                 <div
                   className="word-list"
                   style={{ '--result-rows': Math.ceil(Math.min(filteredWords.length, visibleCount) / 2) } as React.CSSProperties}

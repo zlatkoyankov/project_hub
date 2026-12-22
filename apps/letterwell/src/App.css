@@ -214,6 +214,8 @@
 }
 
 .hero-search-button {
+  grid-column: 2;
+  grid-row: 2;
   width: 150px;
   min-height: 54px;
   margin-top: 0;
@@ -1326,12 +1328,17 @@
     grid-row: 1;
   }
 
+  /* The letters box comes first on a phone; the picture is decoration only. */
   .letter-art {
-    grid-row: 2;
+    display: none;
   }
 
   .hero-entry {
-    grid-row: 3;
+    grid-row: 2;
+  }
+
+  .results {
+    scroll-margin-top: 72px;
   }
 
   .intro-description {
@@ -1345,15 +1352,18 @@
     font-size: 20px;
   }
 
+  /* One column: letters, options, button. */
   .hero-entry {
+    grid-template-columns: minmax(0, 1fr);
     padding: 13px 13px 14px;
   }
 
   .hero-search-button {
+    grid-column: 1;
+    grid-row: auto;
     width: 100%;
-    min-height: 44px;
-    margin-top: 9px;
-    margin-top: 9px;
+    min-height: 48px;
+    margin-top: 12px;
   }
 
   .workspace {
@@ -1467,6 +1477,62 @@
   color: var(--text-muted);
   font-size: 14px;
   line-height: 1.4;
+}
+
+/* Word finder: which words and which length, right under the letters box */
+.hero-options {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.hero-options label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: left;
+}
+
+.hero-options select {
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  border-radius: 6px;
+  font: 600 16px var(--font-body);
+  text-overflow: ellipsis;
+}
+
+.hero-options select:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.hero-options select:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* On a phone each choice is a row of its own, so no option text is cut off. */
+@media (max-width: 600px) {
+  .hero-options {
+    grid-row: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .hero-options label {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    align-items: center;
+  }
 }
 
 /* Word finder: hint under the letters box and the "leave out" field */
