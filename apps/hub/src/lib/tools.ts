@@ -614,6 +614,7 @@ export const POST_TOOL_IDS: Record<string, string> = {
   'firewood-calculator': 'firewood',
   'aircon-calculator': 'aircon',
   'concrete-calculator': 'concrete',
+  'fence-calculator': 'fence',
   'tile-calculator': 'tile',
   'paint-calculator': 'paint',
   'gravel-calculator': 'gravel',
