@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { amountToWords, numberToWords, splitAmount } from './words-bg'
 
@@ -74,5 +75,19 @@ describe('amountToWords', () => {
     expect(splitAmount(0.105 + 0.2)).toEqual({ whole: 0, cents: 31 })
     expect(splitAmount(19.999)).toEqual({ whole: 20, cents: 0 })
     expect(amountToWords(0.07)).toBe('Нула евро и седем цента')
+  })
+})
+
+// The article has its amounts written out in Markdown, so check every euro row against the function.
+describe('the tables in kak-se-pishe-suma-slovom.md', () => {
+  const article = readFileSync(new URL('../content/blog/bg/kak-se-pishe-suma-slovom.md', import.meta.url), 'utf8')
+  const rows = [...article.matchAll(/^\| ([\d ,]+) € \| ([^|]+) \|/gm)].map((match) => [match[1], match[2]] as const)
+
+  it('has the ready-made amounts', () => {
+    expect(rows.length).toBeGreaterThanOrEqual(20)
+  })
+
+  it.each(rows)('%s € → %s', (amount, words) => {
+    expect(amountToWords(Number(amount.replace(/ /g, '').replace(',', '.')))).toBe(words)
   })
 })
