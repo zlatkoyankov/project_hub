@@ -135,3 +135,25 @@ describe('finder guide mentions working examples', () => {
     expect(run(bg, { input: 'к?и?а' })).toHaveLength(7)
   })
 })
+
+describe('words with these and other letters', () => {
+  it('needs every typed letter, as many times as typed, and allows others', () => {
+    const words = ['книга', 'книгата', 'инка', 'гинка', 'кинг']
+    expect(searchWords(words, { ...base, input: 'книга', others: true })).toEqual(['книга', 'книгата', 'гинка'])
+    expect(searchWords(['мама', 'ам', 'мен'], { ...base, input: 'мм', others: true })).toEqual(['мама'])
+  })
+  it('keeps the length, leave-out and position filters, and ignores "use all letters"', () => {
+    const all = run(bg, { input: 'книга', others: true, all: true, max: 16 })
+    expect(all).toContain('гадинка')
+    expect(all).not.toContain('инка')
+    expect(run(bg, { input: 'книга', others: true, min: 7, max: 7 }).every((word) => word.length === 7)).toBe(true)
+    expect(run(bg, { input: 'книга', others: true, exclude: 'д' })).not.toContain('гадинка')
+    expect(run(en, { input: 'triangle', others: true })).toContain('triangles')
+  })
+  it('a pattern works the same with or without it', () => {
+    expect(run(bg, { input: 'к?и?а', others: true })).toEqual(run(bg, { input: 'к?и?а' }))
+  })
+  it('the page says how many words fit the 16-letter limit', () => {
+    expect(bg.filter((word) => word.length <= 16)).toHaveLength(122034)
+  })
+})
