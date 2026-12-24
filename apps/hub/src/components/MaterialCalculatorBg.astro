@@ -527,10 +527,10 @@ const CONFIGS: Partial<Record<Kind, Config>> = {
     formHint: 'Размерът е изписан отстрани на гумата, например 205/55 R16.',
     selects: [
       { name: 'w1', label: 'Сега: ширина', options: TYRE_WIDTHS.map((value) => ({ value, label: `${value}`, selected: value === 205 })) },
-      { name: 'a1', label: 'Сега: профил', options: TYRE_ASPECTS.map((value) => ({ value, label: `${value}`, selected: value === 55 })) },
-      { name: 'r1', label: 'Сега: джанта', options: TYRE_RIMS.map((value) => ({ value, label: `R${value}`, selected: value === 16 })) },
       { name: 'w2', label: 'Нова: ширина', options: TYRE_WIDTHS.map((value) => ({ value, label: `${value}`, selected: value === 225 })) },
+      { name: 'a1', label: 'Сега: профил', options: TYRE_ASPECTS.map((value) => ({ value, label: `${value}`, selected: value === 55 })) },
       { name: 'a2', label: 'Нова: профил', options: TYRE_ASPECTS.map((value) => ({ value, label: `${value}`, selected: value === 45 })) },
+      { name: 'r1', label: 'Сега: джанта', options: TYRE_RIMS.map((value) => ({ value, label: `R${value}`, selected: value === 16 })) },
       { name: 'r2', label: 'Нова: джанта', options: TYRE_RIMS.map((value) => ({ value, label: `R${value}`, selected: value === 17 })) },
     ],
     fields: [],
@@ -2189,7 +2189,7 @@ const embedResize = `<script>addEventListener('message',function(e){if(e.origin!
         const signedMm = (value: number, digits = 1) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${fmt(Math.abs(value), digits)} мм`
         render(Math.round(result.change * 100) / 100, [
           ['Разликата е', verdict[0], verdict[1]],
-          ['Реална скорост при 100 км/ч на уреда', `${fmt(result.speedAt100, 1)} км/ч`, 'ако сега скоростомерът е точен'],
+          ['Реална скорост при 100 км/ч на уреда', `${fmt(result.speedAt100, 1)}\u00a0км\u2060/\u2060ч`, 'ако сега скоростомерът е точен'],
           ['Външен диаметър', `${fmt(result.to.diameter, 1)} мм`, `сега ${fmt(result.from.diameter, 1)} мм`],
           ['Обиколка', `${fmt(result.to.circumference, 0)} мм`, `сега ${fmt(result.from.circumference, 0)} мм`],
           ['Височина на борда', `${fmt(result.to.sidewall, 1)} мм`, `сега ${fmt(result.from.sidewall, 1)} мм`],
