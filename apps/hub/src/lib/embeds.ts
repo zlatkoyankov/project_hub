@@ -24,6 +24,7 @@ export const EMBED_SLUGS = {
   'kalkulator-zaplata': 'salary',
   'kalkulator-bolnichni': 'sick',
   'razhod-na-gorivo': 'fuel',
+  'kalkulator-gumi': 'tyres',
   'zakonna-lihva': 'interest',
   'kuhnenski-merki': 'kitchen',
   'obezshtetenie-neizpolzvan-otpusk': 'leave',

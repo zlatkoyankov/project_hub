@@ -12,6 +12,7 @@ import { AUTHOR, getPosts, isoFromBgDate, ogKey, postPath } from '../lib/site'
 import { postsForTool } from '../lib/related-posts'
 import { CLIMATE_ZONES, HOME_INSULATION, HOME_TYPES, WOOD_MOISTURE, WOOD_SPECIES, BULK_MATERIALS, CONCRETE_MIXES, DRYWALL_SHEETS, INSULATION_BOARDS, FENCE_PANELS, MASONRY_UNITS, SCREED_MATERIALS, TROWEL_NOTCHES, ADHESIVE_PRODUCTS } from '../lib/materials'
 import { TOOL_ICONS } from '../lib/tools'
+import { compareTyres, TYRE_ASPECTS, TYRE_RIMS, TYRE_WIDTHS } from '../lib/tyres'
 import { LEGAL_INTEREST_RATES, LOAN_EXAMPLES, convertEuro, daysBetween, loanPayment, percent, salaryFromGross, vat as vatSplit } from '../lib/everyday'
 import { AIRCON_SIZES, estimateAircon } from '../lib/materials'
 import { INGREDIENTS, KITCHEN_CHECKED, KITCHEN_SOURCES, KITCHEN_UNITS, UNIT_ORDER, convertKitchen, roundKitchen } from '../lib/kitchen'
@@ -20,7 +21,7 @@ import { daysOff } from '../lib/holidays'
 import { workdaysBetween } from '../lib/workdays'
 import '../styles/tool.css'
 
-type Kind = 'flooring' | 'drywall' | 'adhesive' | 'wallpaper' | 'screed' | 'insulation' | 'masonry' | 'concrete' | 'gravel' | 'paint' | 'tile' | 'heating' | 'firewood' | 'aircon' | 'percent' | 'vat' | 'euro' | 'dates' | 'loan' | 'salary' | 'fence' | 'sick' | 'fuel' | 'interest' | 'kitchen' | 'leave'
+type Kind = 'flooring' | 'drywall' | 'adhesive' | 'wallpaper' | 'screed' | 'insulation' | 'masonry' | 'concrete' | 'gravel' | 'paint' | 'tile' | 'heating' | 'firewood' | 'aircon' | 'percent' | 'vat' | 'euro' | 'dates' | 'loan' | 'salary' | 'fence' | 'sick' | 'fuel' | 'interest' | 'kitchen' | 'leave' | 'tyres'
 
 interface Props {
   kind: Kind
@@ -165,6 +166,23 @@ const loanSample = loanPayment(10000, 7.5, 60)!
 const salarySample = salaryFromGross(1500)!
 const salaryMax = salaryFromGross(2400)!
 const salaryMin = salaryFromGross(660)!
+
+// Tyres: the examples on the page come from the same function as the calculator.
+const tyreMm = (value: number) => value.toLocaleString('bg-BG', { maximumFractionDigits: 1 })
+const tyrePct = (value: number) => value.toLocaleString('bg-BG', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const TYRE_NOW = { width: 205, aspect: 55, rim: 16 }
+const tyreExample = compareTyres(TYRE_NOW, { width: 225, aspect: 45, rim: 17 })!
+const tyreTaller = compareTyres(TYRE_NOW, { width: 205, aspect: 60, rim: 16 })!
+const TYRE_VERDICTS = { small: 'малка разлика', edge: 'на границата', over: 'твърде голяма' }
+const tyreTable = {
+  title: 'Други размери спрямо 205/55 R16',
+  intro: 'Сравнение само по обиколка. Таблицата не казва кои размери са разрешени за твоята кола.',
+  head: ['Нов размер', 'Диаметър', 'Разлика', 'При 100 км/ч на уреда', 'Оценка'],
+  rows: [[195, 65, 15], [195, 55, 16], [205, 60, 16], [215, 55, 16], [215, 50, 17], [225, 45, 17], [225, 40, 18]].map(([width, aspect, rim]) => {
+    const r = compareTyres(TYRE_NOW, { width, aspect, rim })!
+    return [`${width}/${aspect} R${rim}`, `${tyreMm(r.to.diameter)} мм`, `${r.change > 0 ? '+' : ''}${tyrePct(r.change)}%`, `${tyreMm(r.speedAt100)} км/ч`, TYRE_VERDICTS[r.verdict]]
+  }),
+}
 
 const CONFIGS: Partial<Record<Kind, Config>> = {
   percent: {
@@ -466,6 +484,56 @@ const CONFIGS: Partial<Record<Kind, Config>> = {
     fields: [
       { name: 'amount', label: 'Сума', unit: '€', value: 1500, step: 'any' },
     ],
+  },
+  tyres: {
+    page: {
+      path: '/bg/kalkulator-gumi/',
+      tool: 'tyre-calculator',
+      title: 'Калкулатор за гуми: сравни два размера | Zyankov.eu',
+      description: 'Сравни сегашния и новия размер гуми: външен диаметър, обиколка, разлика в проценти, реална скорост при 100 км/ч и промяна на клирънса.',
+      h1: 'Калкулатор за гуми: сравнение на размери',
+      intro: 'Избери размера, който е на колата сега, и този, който обмисляш. Калкулаторът показва колко по-голяма или по-малка е новата гума и колко ще се различава скоростомерът.',
+      answer: `при смяна от 205/55 R16 на 225/45 R17 външният диаметър става ${tyreMm(tyreExample.to.diameter)} вместо ${tyreMm(tyreExample.from.diameter)} мм, тоест обиколката расте с ${tyrePct(tyreExample.change)}%. Когато скоростомерът показва 100 км/ч, реалната скорост е около ${tyreMm(tyreExample.speedAt100)} км/ч. Разликата е малка: производителят Uniroyal съветва обиколката да не се променя с повече от около 1,5–2,5%.`,
+      big: '% разлика',
+      bigOne: '% разлика',
+      resultTitle: 'ОБИКОЛКАТА СЕ ПРОМЕНЯ С',
+      caveat: 'Сметката е по размера, изписан на гумата. Реалните размери се различават леко според модела, налягането и износването. Дали размерът е разрешен за твоята кола, пише в документите ѝ.',
+      formula: 'диаметър (мм) = джанта (инчове) × 25,4 + 2 × ширина × профил ÷ 100; обиколка = π × диаметър',
+      how: 'В означението 205/55 R16 числото 205 е ширината в милиметри, 55 е височината на борда като процент от ширината, а 16 е диаметърът на джантата в инчове. Височината на борда е 205 × 55% = 112,75 мм. Външният диаметър е джантата в милиметри (16 × 25,4 = 406,4) плюс два борда: 406,4 + 225,5 = 631,9 мм. Скоростомерът брои оборотите на колелото. Ако новата гума е с по-голяма обиколка, колата минава повече път за един оборот и се движи по-бързо, отколкото показва уредът. Сметката приема, че със сегашните гуми скоростомерът е точен.',
+      tips: [
+        'По-голямата гума кара скоростомера да показва по-малко от реалната скорост. По-малката гума прави обратното.',
+        'Диаметърът не е единственото условие. Гумата трябва да пасва на ширината на джантата и да има поне индексите за товар и скорост, които са предписани за колата.',
+        'Различен размер отпред и отзад може да обърка ABS и ESP, ако колата не е предвидена за това.',
+        'Разрешените размери са в документите на колата и често на стикер при шофьорската врата или на капачката на резервоара. Питай сервиз, преди да купиш друг размер.',
+      ],
+      jsonName: 'Калкулатор за размер на гуми',
+      kicker: 'ВСЕКИДНЕВНИ СМЕТКИ',
+      crumb: { label: 'Всекидневни сметки', href: '/bg/#everyday' },
+      checked: '24 декември 2026',
+      sources: [
+        { label: 'Uniroyal: формула за обиколката на гумата, пример 245/45 R18 ≈ 2 129 мм и допустима разлика около 1,5–2,5%', href: 'https://www.uniroyal-tyres.com/car/service-knowledge/calculating-the-tyre-size/' },
+        { label: 'Continental България: какво означава 205/55 R16', href: 'https://www.continental-tires.com/bg/bg/products/car/discover/by-tire-size/205-55-r16/' },
+      ],
+      examples: [tyreTable],
+      faq: [
+        { q: 'Как се чете размерът на гумата?', a: 'При 205/55 R16 ширината е 205 мм, бордът е 55% от нея (112,75 мм), R значи радиална гума, а джантата е 16 инча.' },
+        { q: 'Колко може да се различава новата гума?', a: 'Според Uniroyal обиколката не бива да се променя с повече от около 1,5–2,5%. Калкулаторът показва „малка разлика“ до 1,5%, „на границата“ до 2,5% и „твърде голяма“ над това.' },
+        { q: 'Мога ли да сложа 225/45 R17 вместо 205/55 R16?', a: `По диаметър разликата е само ${tyrePct(tyreExample.change)}%. Това обаче е само геометрията. Провери дали размерът е записан за твоята кола и дали джантата е с подходяща ширина.` },
+        { q: 'Колко се променя клирънсът?', a: `С половината от разликата в диаметъра. От 205/55 R16 на 205/60 R16 диаметърът расте с ${tyreMm(tyreTaller.to.diameter - tyreTaller.from.diameter)} мм, така че колата се вдига с около ${tyreMm(tyreTaller.clearance)} мм.` },
+        { q: 'Променя ли се километражът?', a: 'Да, със същия процент. С по-голяма гума километражът отчита по-малко от реално изминатото, а с по-малка повече.' },
+      ],
+    },
+    formTitle: 'Двата размера',
+    formHint: 'Размерът е изписан отстрани на гумата, например 205/55 R16.',
+    selects: [
+      { name: 'w1', label: 'Сега: ширина', options: TYRE_WIDTHS.map((value) => ({ value, label: `${value}`, selected: value === 205 })) },
+      { name: 'w2', label: 'Нова: ширина', options: TYRE_WIDTHS.map((value) => ({ value, label: `${value}`, selected: value === 225 })) },
+      { name: 'a1', label: 'Сега: профил', options: TYRE_ASPECTS.map((value) => ({ value, label: `${value}`, selected: value === 55 })) },
+      { name: 'a2', label: 'Нова: профил', options: TYRE_ASPECTS.map((value) => ({ value, label: `${value}`, selected: value === 45 })) },
+      { name: 'r1', label: 'Сега: джанта', options: TYRE_RIMS.map((value) => ({ value, label: `R${value}`, selected: value === 16 })) },
+      { name: 'r2', label: 'Нова: джанта', options: TYRE_RIMS.map((value) => ({ value, label: `R${value}`, selected: value === 17 })) },
+    ],
+    fields: [],
   },
   fence: {
     page: {
@@ -1824,6 +1892,7 @@ const embedResize = `<script>addEventListener('message',function(e){if(e.origin!
   import { estimateFence, FENCE_PANELS as PANELS } from '../lib/materials'
   import { KITCHEN_UNITS, UNIT_ORDER, convertKitchen, ingredientById, nearestQuarter, roundKitchen, type KitchenUnit } from '../lib/kitchen'
   import { unusedLeaveCompensation } from '../lib/leave'
+  import { compareTyres } from '../lib/tyres'
   import { ADHESIVE_PRODUCTS as PRODUCTS, estimateAdhesive, estimateAircon, estimateBulk, estimateConcrete, estimateFuelAmount, estimateHeating, estimatePaint, estimateTiles, estimateDrywall, estimateFlooring, estimateInsulation, estimateMasonry, estimateScreed, estimateWallpaper } from '../lib/materials'
 
   const root = document.querySelector<HTMLElement>('[data-material]')
@@ -2112,6 +2181,21 @@ const embedResize = `<script>addEventListener('message',function(e){if(e.origin!
         if (num('people') > 1) rows.push(['На човек', money(result.perPerson), `${fmt(Math.max(1, Math.floor(num('people'))), 0)} души`])
         rows.push(['На 100 км', money(result.per100km)], ['На километър', `${fmt(result.perKm * 100, 1)} цента`])
         render(result.total, rows)
+      } else if (kind === 'tyres') {
+        const tyre = (n: 1 | 2) => ({ width: Number(field(`w${n}`)?.value), aspect: Number(field(`a${n}`)?.value), rim: Number(field(`r${n}`)?.value) })
+        const result = compareTyres(tyre(1), tyre(2))
+        if (!result) return render(null, [])
+        const verdict = { small: ['малка', 'до 1,5%'], edge: ['на границата', 'между 1,5% и 2,5%'], over: ['твърде голяма', 'над 2,5%'] }[result.verdict]
+        const signedMm = (value: number, digits = 1) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${fmt(Math.abs(value), digits)} мм`
+        render(Math.round(result.change * 100) / 100, [
+          ['Разликата е', verdict[0], verdict[1]],
+          ['Реална скорост при 100 км/ч на уреда', `${fmt(result.speedAt100, 1)}\u00a0км\u2060/\u2060ч`, 'ако сега скоростомерът е точен'],
+          ['Външен диаметър', `${fmt(result.to.diameter, 1)} мм`, `сега ${fmt(result.from.diameter, 1)} мм`],
+          ['Обиколка', `${fmt(result.to.circumference, 0)} мм`, `сега ${fmt(result.from.circumference, 0)} мм`],
+          ['Височина на борда', `${fmt(result.to.sidewall, 1)} мм`, `сега ${fmt(result.from.sidewall, 1)} мм`],
+          ['Клирънс', signedMm(result.clearance), 'половината от разликата в диаметъра'],
+          ['Обороти на километър', fmt(result.to.turnsPerKm, 0), `сега ${fmt(result.from.turnsPerKm, 0)}`],
+        ])
       } else if (kind === 'aircon') {
         const result = estimateAircon({
           area: num('area'), height: num('height'), insulation: Number(field('insulation')?.value ?? 1), climate: Number(field('climate')?.value ?? 1),

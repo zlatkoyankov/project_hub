@@ -2,7 +2,7 @@
 import type { Lang } from './site'
 
 export type ToolCategory = 'words' | 'home'
-export type ToolIcon = 'concrete' | 'paint' | 'tile' | 'gravel' | 'mulch' | 'area' | 'energy' | 'flooring' | 'drywall' | 'crossword' | 'adhesive' | 'wallpaper' | 'screed' | 'insulation' | 'masonry' | 'bee' | 'wordle' | 'finder' | 'heating' | 'firewood' | 'aircon' | 'percent' | 'vat' | 'euro' | 'dates' | 'loan' | 'salary' | 'fence' | 'sick' | 'savings' | 'words' | 'fuel' | 'interest' | 'countdown' | 'anagram' | 'easter' | 'kitchen' | 'leave'
+export type ToolIcon = 'concrete' | 'paint' | 'tile' | 'gravel' | 'mulch' | 'area' | 'energy' | 'flooring' | 'drywall' | 'crossword' | 'adhesive' | 'wallpaper' | 'screed' | 'insulation' | 'masonry' | 'bee' | 'wordle' | 'finder' | 'heating' | 'firewood' | 'aircon' | 'percent' | 'vat' | 'euro' | 'dates' | 'loan' | 'salary' | 'fence' | 'sick' | 'savings' | 'words' | 'fuel' | 'interest' | 'countdown' | 'anagram' | 'easter' | 'kitchen' | 'leave' | 'tyres' | 'prices'
 
 export interface Tool {
   id: string
@@ -426,6 +426,29 @@ export const TOOL_CATALOG: Tool[] = [
     only: 'bg',
   },
   {
+    // A separate site (Node app on a subdomain), so the address is absolute in both languages.
+    id: 'prices',
+    category: 'home',
+    icon: 'prices',
+    href: { en: 'https://evtino.zyankov.eu/', bg: 'https://evtino.zyankov.eu/' },
+    name: { en: 'Shop prices (Bulgarian)', bg: 'Цени в магазините' },
+    description: { en: 'Prices in Bulgarian retail chains, with history.', bg: 'Сравни цените във веригите по данни на КЗП, с история и отстъпки.' },
+    keywords: 'evtino shop grocery prices къде е евтино цени магазини вериги храни промоции отстъпки сравни билла кауфланд лидл кошница',
+    isNew: true,
+    only: 'bg',
+  },
+  {
+    id: 'tyres',
+    category: 'home',
+    icon: 'tyres',
+    href: { en: '/bg/kalkulator-gumi/', bg: '/bg/kalkulator-gumi/' },
+    name: { en: 'Tyre size comparison (Bulgarian)', bg: 'Размер на гуми' },
+    description: { en: 'Compare two tyre sizes: diameter and speedometer.', bg: 'Сравни два размера гуми: диаметър, обиколка и скоростомер.' },
+    keywords: 'tyre tire size compare гуми размер калкулатор гуми джанта профил ширина скоростомер диаметър обиколка кола',
+    isNew: true,
+    only: 'bg',
+  },
+  {
     id: 'leave',
     category: 'home',
     icon: 'leave',
@@ -497,6 +520,8 @@ export const TOOL_ICONS: Record<ToolIcon, string> = {
   interest: '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 18l6-7"/><circle cx="9.5" cy="11.5" r="1"/><circle cx="14.5" cy="17.5" r="1"/>',
   leave: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
   kitchen: '<path d="M5 4h11l-1.2 14.5a2 2 0 0 1-2 1.5H8.2a2 2 0 0 1-2-1.5z"/><path d="M16 8h2.5a1.5 1.5 0 0 1 0 3H15.5M8 9h3M8 13h3"/>',
+  prices: '<path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2" /><circle cx="9.5" cy="20" r="1.3" /><circle cx="17" cy="20" r="1.3" />',
+  tyres: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 7v3M12 14v3M7 12h3M14 12h3"/>',
   fuel: '<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h12M8 8h4"/><path d="M15 10h2a2 2 0 0 1 2 2v5a1 1 0 0 0 2 0V9l-3-3"/>',
   loan: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5h.01M17.5 14.5h.01"/>',
   concrete: '<path d="M12 3 3 7.5v9L12 21l9-4.5v-9z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
@@ -539,7 +564,7 @@ export const HOME_GROUPS: { id: string; name: Record<Lang, string>; tools: strin
   { id: 'walls', name: { en: 'Walls and finishes', bg: 'Стени и довършване' }, tools: ['paint', 'wallpaper', 'drywall', 'insulation', 'masonry'] },
   { id: 'outdoor', name: { en: 'Concrete and garden', bg: 'Бетон и двор' }, tools: ['concrete', 'fence', 'gravel', 'mulch', 'area'] },
   { id: 'energy', name: { en: 'Energy', bg: 'Енергия и отопление' }, tools: ['heating', 'firewood', 'aircon', 'energy'] },
-  { id: 'everyday', name: { en: 'Everyday sums', bg: 'Всекидневни сметки' }, tools: ['salary', 'sick', 'savings', 'percent', 'vat', 'words', 'interest', 'fuel', 'kitchen', 'leave', 'countdown', 'euro', 'loan', 'dates', 'holidays-2027', 'workdays-2027', 'easter', 'us-holidays-2027', 'uk-holidays-2027'] },
+  { id: 'everyday', name: { en: 'Everyday sums', bg: 'Всекидневни сметки' }, tools: ['salary', 'sick', 'savings', 'percent', 'vat', 'words', 'interest', 'fuel', 'tyres', 'prices', 'kitchen', 'leave', 'countdown', 'euro', 'loan', 'dates', 'holidays-2027', 'workdays-2027', 'easter', 'us-holidays-2027', 'uk-holidays-2027'] },
 ]
 
 /** Tools that go together, for the "Related tools" block on tool pages and articles. */
@@ -567,9 +592,9 @@ export const RELATED_TOOLS: Record<string, string[]> = {
   heating: ['firewood', 'energy', 'insulation'],
   firewood: ['heating', 'aircon', 'insulation'],
   aircon: ['heating', 'energy', 'insulation'],
-  percent: ['vat', 'euro', 'loan', 'dates', 'interest'],
+  percent: ['vat', 'euro', 'prices', 'loan', 'dates', 'interest'],
   vat: ['percent', 'euro', 'words', 'loan', 'interest'],
-  euro: ['vat', 'percent', 'loan', 'fuel'],
+  euro: ['vat', 'percent', 'prices', 'loan', 'fuel'],
   dates: ['holidays-2027', 'countdown', 'us-holidays-2027', 'uk-holidays-2027', 'loan', 'percent', 'interest'],
   'us-holidays-2027': ['uk-holidays-2027', 'dates', 'loan'],
   'uk-holidays-2027': ['us-holidays-2027', 'dates', 'percent'],
@@ -577,11 +602,12 @@ export const RELATED_TOOLS: Record<string, string[]> = {
   'workdays-2027': ['holidays-2027', 'dates', 'salary', 'leave', 'easter'],
   loan: ['percent', 'dates', 'vat', 'interest', 'salary', 'savings'],
   savings: ['loan', 'percent', 'dates', 'interest'],
-  salary: ['sick', 'loan', 'percent', 'dates'],
+  salary: ['sick', 'loan', 'prices', 'percent', 'dates'],
   sick: ['salary', 'dates', 'holidays-2027'],
   words: ['vat', 'euro', 'percent', 'salary'],
-  fuel: ['percent', 'euro', 'dates', 'energy'],
-  kitchen: ['percent', 'euro', 'energy', 'loan'],
+  fuel: ['tyres', 'prices', 'percent', 'euro', 'dates', 'energy'],
+  tyres: ['fuel', 'percent', 'dates'],
+  kitchen: ['prices', 'percent', 'euro', 'energy', 'loan'],
   leave: ['salary', 'sick', 'dates', 'holidays-2027', 'workdays-2027'],
   countdown: ['holidays-2027', 'easter', 'dates', 'sick'],
   easter: ['countdown', 'holidays-2027', 'dates'],
