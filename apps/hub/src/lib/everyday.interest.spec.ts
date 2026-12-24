@@ -35,11 +35,11 @@ describe('legalInterest', () => {
     expect(legalInterest(0, '2026-01-01', '2026-02-01')).toBe('input')
     expect(legalInterest(100, '2026-02-01', '2026-01-01')).toBe('order')
     expect(legalInterest(100, '2021-12-31', '2026-01-01')).toBe('range')
-    expect(legalInterest(100, '2026-01-01', '2027-01-01')).toBe('range')
+    expect(legalInterest(100, '2026-01-01', '2027-07-01')).toBe('range')
   })
 
   it('has one rate per half-year with no gaps', () => {
-    expect(LEGAL_INTEREST_RATES).toHaveLength(10)
-    expect(LEGAL_INTEREST_RATES.map((rate) => rate.rate)).toEqual([10, 10, 11.42, 13.12, 13.79, 13.63, 12.95, 11.91, 10.15, 10.4])
+    expect(LEGAL_INTEREST_RATES).toHaveLength(11)
+    expect(LEGAL_INTEREST_RATES.map((rate) => rate.rate)).toEqual([10, 10, 11.42, 13.12, 13.79, 13.63, 12.95, 11.91, 10.15, 10.4, 10.9])
   })
 })

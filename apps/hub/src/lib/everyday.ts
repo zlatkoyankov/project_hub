@@ -120,10 +120,21 @@ export const SALARY_EMPLOYER = {
   after1959: { pension: 8.22, sickness: 2.1, unemployment: 0.6, supplementary: 2.8, health: 4.8 },
   before1960: { pension: 11.02, sickness: 2.1, unemployment: 0.6, supplementary: 0, health: 4.8 },
 }
-/** Maximum monthly insurable income from 1 August 2026 (ЗБДОО 2026, art. 6). */
-export const MAX_INSURABLE_EUR = 2300
-/** Minimum monthly wage for 2026 (ПМС № 243 от 13.11.2025, ДВ бр. 98). */
-export const MIN_WAGE_EUR = 620.2
+/** What changes from year to year; the contribution rates above are the same in 2026 and 2027.
+ *  2026: maximum insurable income from 1 August (ЗБДОО 2026, ДВ бр. 68/2026); minimum wage ПМС № 243 от 13.11.2025.
+ *  2027: maximum insurable income 2 400 € (ЗБДОО 2027, ДВ бр. 115 от 22.12.2026);
+ *        minimum wage 660 € (ПМС № 235 от 29.10.2026, ДВ бр. 100 от 3.11.2026). Checked 24 December 2026. */
+export const SALARY_YEARS = {
+  2027: { maxInsurable: 2400, minWage: 660 },
+  2026: { maxInsurable: 2300, minWage: 620.2 },
+} as const
+export type SalaryYear = keyof typeof SALARY_YEARS
+export const SALARY_YEAR: SalaryYear = 2027
+/** Maximum insurable income for a month (yyyy-mm): 2 111.64 € (4 130 лв.) until July 2026, then the yearly values. */
+export function maxInsurableIn(month: string): number {
+  if (month >= '2027-01') return SALARY_YEARS[2027].maxInsurable
+  return month >= '2026-08' ? SALARY_YEARS[2026].maxInsurable : 2111.64
+}
 /** Flat personal income tax on employment income (ЗДДФЛ, art. 48). */
 export const INCOME_TAX = 10
 
@@ -143,10 +154,10 @@ export interface SalaryResult {
 const cents = (value: number) => Math.round(value * 100) / 100
 
 /** Net pay and employer cost for a monthly gross salary. Each contribution is rounded to cents, as on a pay slip. */
-export function salaryFromGross(gross: number, born: BirthGroup = 'after1959', accidentRate = 0.4): SalaryResult | null {
+export function salaryFromGross(gross: number, born: BirthGroup = 'after1959', accidentRate = 0.4, maxInsurable: number = SALARY_YEARS[SALARY_YEAR].maxInsurable): SalaryResult | null {
   if (!(gross > 0)) return null
   const g = cents(gross)
-  const insurable = Math.min(g, MAX_INSURABLE_EUR)
+  const insurable = Math.min(g, maxInsurable)
   const share = (rates: Record<string, number>) => Object.fromEntries(Object.entries(rates).map(([key, rate]) => [key, cents((insurable * rate) / 100)]))
   const own = share(SALARY_EMPLOYEE[born]) as Omit<SalaryResult['employee'], 'total'>
   const ownTotal = cents(own.pension + own.sickness + own.unemployment + own.supplementary + own.health)
@@ -165,21 +176,21 @@ export function salaryFromGross(gross: number, born: BirthGroup = 'after1959', a
 }
 
 /** The gross salary that gives a net amount: solve the formula, then step by cents so the rounded net matches. */
-export function salaryFromNet(net: number, born: BirthGroup = 'after1959', accidentRate = 0.4): SalaryResult | null {
+export function salaryFromNet(net: number, born: BirthGroup = 'after1959', accidentRate = 0.4, maxInsurable: number = SALARY_YEARS[SALARY_YEAR].maxInsurable): SalaryResult | null {
   if (!(net > 0)) return null
   const keep = (100 - INCOME_TAX) / 100
   const ownRate = 0.1378
   // Below the cap: net = gross · (1 − 0.1378) · 0.9; above it the contributions are fixed at 0.1378 · cap.
   let gross = net / ((1 - ownRate) * keep)
-  if (gross > MAX_INSURABLE_EUR) gross = net / keep + ownRate * MAX_INSURABLE_EUR
+  if (gross > maxInsurable) gross = net / keep + ownRate * maxInsurable
   gross = cents(gross)
   for (let step = 0; step < 20; step += 1) {
-    const result = salaryFromGross(gross, born, accidentRate)!
+    const result = salaryFromGross(gross, born, accidentRate, maxInsurable)!
     const diff = cents(net - result.net)
     if (diff === 0) return result
     gross = cents(gross + (diff > 0 ? 0.01 : -0.01))
   }
-  return salaryFromGross(gross, born, accidentRate)
+  return salaryFromGross(gross, born, accidentRate, maxInsurable)
 }
 
 export interface ScheduleRow {
@@ -315,7 +326,10 @@ const monthStart = (date: string, shift = 0) => {
 
 export function sickPay(input: SickPayInput, countWorkdays: (from: string, to: string) => number): SickPayResult | null {
   if (!(input.gross > 0) || parseDate(input.from) === null || parseDate(input.to) === null || input.to < input.from) return null
-  const insurable = Math.min(input.gross, MAX_INSURABLE_EUR)
+  // The ceiling changed twice within the 18 months, so each month uses its own.
+  const caps = Array.from({ length: SICK_PERIOD_MONTHS }, (_, index) => maxInsurableIn(monthStart(input.from, index - SICK_PERIOD_MONTHS).slice(0, 7)))
+  const insurableSum = caps.reduce((sum, cap) => sum + Math.min(input.gross, cap), 0)
+  const netSum = caps.reduce((sum, cap) => sum + salaryFromGross(input.gross, 'after1959', 0.4, cap)!.net, 0)
   const workdays = countWorkdays(input.from, nextDay(input.to))
   const periodWorkdays = countWorkdays(monthStart(input.from, -SICK_PERIOD_MONTHS), monthStart(input.from))
   const monthWorkdays = countWorkdays(monthStart(input.from), monthStart(input.from, 1))
@@ -323,9 +337,9 @@ export function sickPay(input: SickPayInput, countWorkdays: (from: string, to: s
   const employerDays = input.cause === 'illness' && !input.continuation ? Math.min(SICK_EMPLOYER_DAYS, workdays) : 0
   const noiDays = workdays - employerDays
   const employerPerDay = cents((SICK_EMPLOYER_RATE * (input.monthGross ?? input.gross)) / monthWorkdays)
-  const noiGrossRate = (SICK_NOI_RATE[input.cause] * insurable * SICK_PERIOD_MONTHS) / periodWorkdays
-  const net = salaryFromGross(input.gross)!.net
-  const noiNetCap = (net * SICK_PERIOD_MONTHS) / periodWorkdays
+  const noiGrossRate = (SICK_NOI_RATE[input.cause] * insurableSum) / periodWorkdays
+  const net = salaryFromGross(input.gross, 'after1959', 0.4, maxInsurableIn(input.from.slice(0, 7)))!.net
+  const noiNetCap = netSum / periodWorkdays
   const capped = input.cause === 'illness' && noiGrossRate > noiNetCap
   const noiPerDay = cents(capped ? noiNetCap : noiGrossRate)
   const employer = cents(employerPerDay * employerDays)
@@ -393,7 +407,7 @@ export function tripFuelCost(input: TripFuelInput): TripFuelResult | null {
 /** Earliest date the table covers. */
 export const LEGAL_INTEREST_FIRST = '2022-01-01'
 /** Last date the table covers. Add the next half-year when its reference rate is known (1 January / 1 July). */
-export const LEGAL_INTEREST_LAST = '2026-12-31'
+export const LEGAL_INTEREST_LAST = '2027-06-30'
 export const LEGAL_INTEREST_CHECKED = '14 ноември 2026'
 
 export interface LegalInterestRate {
@@ -441,6 +455,9 @@ export const LEGAL_INTEREST_RATES: readonly LegalInterestRate[] = [
   half(2026, false, 2.15, 'ЕЦБ'),
   // ECB MRO 2.40% on 1 July 2026: raised from 17 June 2026 (ecb.mp260611), unchanged on 23 July 2026 (ecb.mp260723).
   half(2026, true, 2.4, 'ЕЦБ'),
+  // ECB MRO 2.90% on 1 January 2027: raised on 17 December from 23 December 2026 (dnb.nl, ECB interest rates;
+  // checked 24 December 2026). The next ECB rate meeting is on 4 February 2027.
+  half(2027, false, 2.9, 'ЕЦБ'),
 ]
 
 export interface LegalInterestPeriod extends LegalInterestRate {
