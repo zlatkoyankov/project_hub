@@ -25,7 +25,7 @@ interface Topic { id: string; colour: TopicColour; name: string; door: boolean; 
 
 const topics: Topic[] = (bg
   ? [
-      { id: 'everyday', colour: 'money', name: 'Пари и сметки', door: true, ids: ['euro', 'vat', 'salary', 'sick', 'loan', 'interest', 'percent', 'dates', 'holidays-2027', 'countdown', 'easter', 'fuel', 'tyres', 'kitchen', 'words'] },
+      { id: 'everyday', colour: 'money', name: 'Пари и сметки', door: true, ids: ['euro', 'vat', 'salary', 'sick', 'loan', 'interest', 'percent', 'dates', 'holidays-2027', 'countdown', 'easter', 'fuel', 'tyres', 'prices', 'kitchen', 'words'] },
       { id: 'home-diy', colour: 'build', name: 'Ремонт', door: true, ids: ['tile', 'paint', 'concrete', 'fence', 'adhesive', 'flooring', 'screed', 'wallpaper', 'drywall', 'insulation', 'masonry', 'gravel', 'mulch', 'area'] },
       { id: 'energy', colour: 'heat', name: 'Ток и отопление', door: true, ids: ['heating', 'firewood', 'energy', 'aircon'] },
       { id: 'word-games', colour: 'words', name: 'Думи и игри', door: true, ids: ['daily-word', 'wordle-solver', 'word-finder', 'crossword-solver', 'spelling-bee'] },
@@ -297,6 +297,20 @@ const starIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2
       </div>
       <p class="season__links">{seasons.links.map(([label, link], index) => <a class={index === 0 ? 'season__primary' : ''} href={link}>{label}</a>)}</p>
     </section>
+
+    {bg && (
+      <section class="prices-band" aria-labelledby="prices-title">
+        <div>
+          <p class="prices-band__kicker">Къде е евтино</p>
+          <h2 id="prices-title">Колко струва в другия магазин?</h2>
+          <p>Цените в търговските вериги по данните, които те подават на КЗП: сравнение по магазини, история и най-големите отстъпки.</p>
+        </div>
+        <ul>
+          {[['Прясно мляко', 'pryasno-mlyako'], ['Масло', 'krave-maslo'], ['Яйца', 'yaytsa-m'], ['Кафе', 'mlyano-kafe']].map(([label, slug]) => <li><a href={`https://evtino.zyankov.eu/ceni/${slug}/`} data-umami-event="evtino_open" data-umami-event-from="home">{label}</a></li>)}
+          <li><a class="prices-band__all" href="https://evtino.zyankov.eu/" data-umami-event="evtino_open" data-umami-event-from="home">Всички цени <span aria-hidden="true">→</span></a></li>
+        </ul>
+      </section>
+    )}
 
     <section class="home-split">
       <div class="answers" aria-labelledby="answers-title">
