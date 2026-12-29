@@ -303,11 +303,12 @@ const starIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2
         <div>
           <p class="prices-band__kicker">Къде е евтино</p>
           <h2 id="prices-title">Колко струва в другия магазин?</h2>
-          <p>Цените в търговските вериги по данните, които те подават на КЗП: сравнение по магазини, история и най-големите отстъпки.</p>
+          <p>Цените в търговските вериги по данните, които те подават на КЗП: цена за килограм и литър, най-евтино по вериги и история.</p>
         </div>
         <ul>
           {[['Прясно мляко', 'pryasno-mlyako'], ['Масло', 'krave-maslo'], ['Яйца', 'yaytsa-m'], ['Кафе', 'mlyano-kafe']].map(([label, slug]) => <li><a href={`https://evtino.zyankov.eu/ceni/${slug}/`} data-umami-event="evtino_open" data-umami-event-from="home">{label}</a></li>)}
-          <li><a class="prices-band__all" href="https://evtino.zyankov.eu/" data-umami-event="evtino_open" data-umami-event-from="home">Всички цени <span aria-hidden="true">→</span></a></li>
+          <li><a href="https://evtino.zyankov.eu/" data-umami-event="evtino_open" data-umami-event-from="home">Всички цени</a></li>
+          <li><a class="prices-band__all" href="https://evtino.zyankov.eu/koya-veriga-e-nay-evtina/" data-umami-event="evtino_open" data-umami-event-from="home-basket">Коя верига е най-евтина <span aria-hidden="true">→</span></a></li>
         </ul>
       </section>
     )}

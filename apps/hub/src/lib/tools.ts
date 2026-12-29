@@ -432,7 +432,7 @@ export const TOOL_CATALOG: Tool[] = [
     icon: 'prices',
     href: { en: 'https://evtino.zyankov.eu/', bg: 'https://evtino.zyankov.eu/' },
     name: { en: 'Shop prices (Bulgarian)', bg: 'Цени в магазините' },
-    description: { en: 'Prices in Bulgarian retail chains, with history.', bg: 'Сравни цените във веригите по данни на КЗП, с история и отстъпки.' },
+    description: { en: 'Prices in Bulgarian retail chains, with history.', bg: 'Най-евтино по вериги за килограм и литър, с история и отстъпки. По данни на КЗП.' },
     keywords: 'evtino shop grocery prices къде е евтино цени магазини вериги храни промоции отстъпки сравни билла кауфланд лидл кошница',
     isNew: true,
     only: 'bg',
