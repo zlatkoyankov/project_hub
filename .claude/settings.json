@@ -17,7 +17,9 @@
       "Read(./.env.deploy)",
       "Edit(./.env.deploy)",
       "Bash(npm run deploy:*)",
-      "Bash(node scripts/deploy.mjs:*)"
+      "Bash(node scripts/deploy.mjs:*)",
+      "Bash(npm run release:*)",
+      "Bash(node scripts/release.mjs:*)"
     ]
   },
   "hooks": {
