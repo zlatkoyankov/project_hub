@@ -56,6 +56,7 @@ export function readingMinutes(body = '') {
 }
 
 export const TOOLS = {
+  'shop-prices': { en: { href: 'https://evtino.zyankov.eu/', name: 'Shop prices in Bulgaria (Bulgarian)', cta: 'Open the shop prices' }, bg: { href: 'https://evtino.zyankov.eu/', name: 'Къде е евтино', cta: 'Провери цената на продукт' } },
   letterwell: { en: { href: '/letterwell/', name: 'Letterwell', cta: 'Find words with Letterwell' }, bg: { href: '/letterwell/bg/', name: 'Letterwell', cta: 'Търси думи с Letterwell' } },
   'wordle-solver': { en: { href: '/letterwell/wordle-solver/', name: 'Wordle helper', cta: 'Open the Wordle helper' }, bg: { href: '/letterwell/bg/wordle/', name: 'Помощник за Wordle', cta: 'Към помощника за Wordle' } },
   'spelling-bee': { en: { href: '/letterwell/spelling-bee-solver/', name: 'Spelling Bee helper', cta: 'Open the Spelling Bee helper' }, bg: { href: '/letterwell/bg/spelling-bee/', name: 'Помощник за Spelling Bee', cta: 'Към помощника за Spelling Bee' } },

@@ -550,7 +550,7 @@ export const TOOL_ICONS: Record<ToolIcon, string> = {
 
 /** Blog category of a post, from the tool it links to. */
 /** Everyday sums (percentages, VAT, euro, loans, dates) get their own blog category. */
-const EVERYDAY_POST_TOOLS = new Set(['percent-calculator', 'vat-calculator', 'euro-converter', 'loan-calculator', 'date-calculator', 'salary-calculator', 'holidays-2027', 'us-holidays-2027', 'compound-interest-calculator', 'amount-in-words', 'fuel-cost-calculator', 'legal-interest-calculator', 'kitchen-measures', 'unused-leave-compensation', 'cups-to-grams-calculator'])
+const EVERYDAY_POST_TOOLS = new Set(['shop-prices', 'percent-calculator', 'vat-calculator', 'euro-converter', 'loan-calculator', 'date-calculator', 'salary-calculator', 'holidays-2027', 'us-holidays-2027', 'compound-interest-calculator', 'amount-in-words', 'fuel-cost-calculator', 'legal-interest-calculator', 'kitchen-measures', 'unused-leave-compensation', 'cups-to-grams-calculator'])
 
 export function postCategory(tool?: string): ToolCategory | 'everyday' | 'general' {
   if (!tool) return 'general'
@@ -606,6 +606,7 @@ export const RELATED_TOOLS: Record<string, string[]> = {
   sick: ['salary', 'dates', 'holidays-2027'],
   words: ['vat', 'euro', 'percent', 'salary'],
   fuel: ['tyres', 'prices', 'percent', 'euro', 'dates', 'energy'],
+  prices: ['percent', 'kitchen', 'euro', 'fuel'],
   tyres: ['fuel', 'percent', 'dates'],
   kitchen: ['prices', 'percent', 'euro', 'energy', 'loan'],
   leave: ['salary', 'sick', 'dates', 'holidays-2027', 'workdays-2027'],
@@ -641,6 +642,7 @@ export const POST_TOOL_IDS: Record<string, string> = {
   'aircon-calculator': 'aircon',
   'concrete-calculator': 'concrete',
   'fence-calculator': 'fence',
+  'shop-prices': 'prices',
   'tile-calculator': 'tile',
   'paint-calculator': 'paint',
   'gravel-calculator': 'gravel',
