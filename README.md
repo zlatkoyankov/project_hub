@@ -41,6 +41,12 @@ Run a script for one app with `-w`, for example `npm run build -w letterwell`.
 
 ## Deploy
 
+**One command:** `npm run release` switches to `main`, pulls, installs packages if the lock file changed,
+builds, uploads, tells IndexNow and compares two live pages with the build. It asks nothing and stops at
+the first step that fails. `npm run release -- --check` does the same without uploading.
+
+The same by hand:
+
 1. `npm run build`
 2. `npm run deploy` shows what would be uploaded and which files on the server are no longer in the build.
 3. `npm run deploy -- --yes` uploads `dist/` to `public_html` over FTPS and deletes those files.

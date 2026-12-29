@@ -126,7 +126,8 @@ dark mode and on a narrow screen.
 ## Hosting and deploy
 
 - **Hosting:** Bulinfo shared cPanel hosting, document root `public_html`.
-- **Deploy:** `npm run build`, then `npm run deploy` for a dry run, then `npm run deploy -- --yes`
+- **Deploy:** `npm run release` does pull, build, deploy, IndexNow and a live check in one go (Zlatko runs it).
+  By hand: `npm run build`, then `npm run deploy` for a dry run, then `npm run deploy -- --yes`
   (FTPS; login in `.env.deploy`, which is never committed). Uploading `dist/` by hand also
   works.
 - **IndexNow:** `scripts/indexnow.mjs` sends the changed sitemap pages to Bing and the other
