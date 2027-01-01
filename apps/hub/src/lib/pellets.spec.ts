@@ -55,7 +55,7 @@ describe('the pellet article', () => {
       ['Къща 120 м², стара, без изолация', 120, 0, 0],
     ] as const) {
       const r = run({ need: { kwh: heatDemand({ area, insulation, climate: 1, homeType, heatedShare: 100 }) }, price: 7 })
-      expect(article).toContain(`| ${name} | ${one(r.kg / 1000)} | ${r.bags} | ${String(Math.round(r.cost)).replace(/\B(?=(\d{3})+$)/g, ' ')} € |`)
+      expect(article).toContain(`| ${name} | ${one(r.kg / 1000)} | ${r.bags} | ${Math.round(r.cost)} |`)
     }
   })
   it('kg per m² table', () => {
