@@ -15,6 +15,7 @@ export const EMBED_SLUGS = {
   'kalkulator-tuhli': 'masonry',
   'razhod-za-otoplenie': 'heating',
   'kalkulator-darva': 'firewood',
+  'kalkulator-peleti': 'pellets',
   'kalkulator-klimatik': 'aircon',
   'kalkulator-protsenti': 'percent',
   'kalkulator-dds': 'vat',
