@@ -10,8 +10,9 @@ import '@zyankov/design-system/boards.css'
 import { boardFor } from '@zyankov/design-system/boards'
 import { AUTHOR, getPosts, isoFromBgDate, ogKey, postPath } from '../lib/site'
 import { postsForTool } from '../lib/related-posts'
-import { CLIMATE_ZONES, HOME_INSULATION, HOME_TYPES, WOOD_MOISTURE, WOOD_SPECIES, BULK_MATERIALS, CONCRETE_MIXES, DRYWALL_SHEETS, INSULATION_BOARDS, FENCE_PANELS, MASONRY_UNITS, SCREED_MATERIALS, TROWEL_NOTCHES, ADHESIVE_PRODUCTS } from '../lib/materials'
+import { heatDemand, CLIMATE_ZONES, HOME_INSULATION, HOME_TYPES, WOOD_MOISTURE, WOOD_SPECIES, BULK_MATERIALS, CONCRETE_MIXES, DRYWALL_SHEETS, INSULATION_BOARDS, FENCE_PANELS, MASONRY_UNITS, SCREED_MATERIALS, TROWEL_NOTCHES, ADHESIVE_PRODUCTS } from '../lib/materials'
 import { TOOL_ICONS } from '../lib/tools'
+import { estimatePellets, PALLET_KG, palletText, PELLET_DEFAULTS } from '../lib/pellets'
 import { compareTyres, TYRE_ASPECTS, TYRE_RIMS, TYRE_WIDTHS } from '../lib/tyres'
 import { LEGAL_INTEREST_RATES, LOAN_EXAMPLES, convertEuro, daysBetween, loanPayment, percent, salaryFromGross, vat as vatSplit } from '../lib/everyday'
 import { AIRCON_SIZES, estimateAircon } from '../lib/materials'
@@ -21,7 +22,7 @@ import { daysOff } from '../lib/holidays'
 import { workdaysBetween } from '../lib/workdays'
 import '../styles/tool.css'
 
-type Kind = 'flooring' | 'drywall' | 'adhesive' | 'wallpaper' | 'screed' | 'insulation' | 'masonry' | 'concrete' | 'gravel' | 'paint' | 'tile' | 'heating' | 'firewood' | 'aircon' | 'percent' | 'vat' | 'euro' | 'dates' | 'loan' | 'salary' | 'fence' | 'sick' | 'fuel' | 'interest' | 'kitchen' | 'leave' | 'tyres'
+type Kind = 'flooring' | 'drywall' | 'adhesive' | 'wallpaper' | 'screed' | 'insulation' | 'masonry' | 'concrete' | 'gravel' | 'paint' | 'tile' | 'heating' | 'firewood' | 'aircon' | 'percent' | 'vat' | 'euro' | 'dates' | 'loan' | 'salary' | 'fence' | 'sick' | 'fuel' | 'interest' | 'kitchen' | 'leave' | 'tyres' | 'pellets'
 
 interface Props {
   kind: Kind
@@ -183,6 +184,25 @@ const tyreTable = {
     return [`${width}/${aspect} R${rim}`, `${tyreMm(r.to.diameter)} мм`, `${r.change > 0 ? '+' : ''}${tyrePct(r.change)}%`, `${tyreMm(r.speedAt100)} км/ч`, TYRE_VERDICTS[r.verdict]]
   }),
 }
+
+const pelletKg = (value: number) => value.toLocaleString('bg-BG', { maximumFractionDigits: 0 })
+const pelletTables = [
+  {
+    title: 'Колко торби има в един палет',
+    intro: 'Теглото на палета зависи от производителя. Питай за килограмите, преди да сравниш цените.',
+    head: ['Палет', 'Торби по 15 кг'],
+    rows: PALLET_KG.map((kg) => [`${kg} кг`, `${kg / 15}`]),
+  },
+  {
+    title: 'Къща 100 м² в София',
+    intro: 'При котел с 85% ефективност, торби по 15 кг и палет от 1050 кг.',
+    head: ['Изолация', 'Тонове', 'Торби', 'Палети'],
+    rows: HOME_INSULATION.map((item, insulation) => {
+      const r = estimatePellets({ ...PELLET_DEFAULTS, need: { kwh: heatDemand({ area: 100, insulation, climate: 1, homeType: 0, heatedShare: 100 }) }, price: 0, priceUnit: 'bag' })!
+      return [item.label, (r.kg / 1000).toLocaleString('bg-BG', { minimumFractionDigits: 1, maximumFractionDigits: 1 }), pelletKg(r.bags), palletText(r.fullPallets, r.looseBags)]
+    }),
+  },
+]
 
 const CONFIGS: Partial<Record<Kind, Config>> = {
   percent: {
@@ -920,6 +940,69 @@ const CONFIGS: Partial<Record<Kind, Config>> = {
       { name: 'bag', label: 'Торба пелети', unit: 'кг', value: 15, step: '1', show: 'fuel:pellets' },
       { name: 'woodPrice', label: 'Пространствен кубик', unit: '€', value: 65, step: '1', optional: true, show: 'fuel:wood' },
       { name: 'pelletPrice', label: 'Тон пелети', unit: '€', value: 400, step: '5', optional: true, show: 'fuel:pellets' },
+    ],
+  },
+  pellets: {
+    page: {
+      path: '/bg/kalkulator-peleti/',
+      tool: 'pellet-calculator',
+      title: 'Калкулатор за пелети: торби, палети, цена | Zyankov.eu',
+      description: 'Колко тона, торби и палети пелети трябват за зимата и колко струват. Сравни цена на торба, тон и палет и виж цената на един kWh топлина.',
+      h1: 'Калкулатор за пелети: торби, палети и цена',
+      answer: 'къща 80 м² само с нова дограма в София иска около 2,8 тона пелети за зимата. Това са 187 торби по 15 кг, тоест 2 палета от 1050 кг и още 47 торби. При 7 € за торба излиза около 1 309 €.',
+      intro: 'Сметни пелетите за цялата зима по жилището или въведи колко торби, палета или тона имаш. Калкулаторът показва и колко излиза един тон, когато цената е за торба или палет.',
+      big: 'тона пелети',
+      bigOne: 'тон пелети',
+      resultTitle: 'ПЕЛЕТИ',
+      caveat: 'Ориентировъчна сметка по типичен разход. Реалният зависи от зимата, котела и от това колко топло държиш.',
+      formula: 'пелети (кг) = нужна топлина ÷ (kWh на килограм × ефективност на котела)',
+      how: 'Нужната топлина е квадратурата по типичния разход за такова жилище (55, 90, 140 или 200 kWh/м² според изолацията; това са наши типични оценки), по район и вид жилище, както в калкулатора за дърва. Делим я на топлината, която котелът взима от килограм пелети: 4,7 kWh × 85% = около 4 kWh. Торбите закръгляме нагоре. Един палет е 65, 66, 70 или 72 торби по 15 кг според производителя. Средното на ден е за 5 месеца отопление, ако не избереш друго. Обемът в насипно състояние е 1,5 м³ на тон по указанията на ENplus, без резерв. Торбите заемат повече място.',
+      tips: [
+        'Сравнявай цената на тон, а не на палет. Палет от 990 кг и палет от 1050 кг се различават с 4 торби.',
+        'Калоричността и класът пишат на торбата. ENplus A1 изисква поне 4,6 kWh/кг.',
+        'Дръж торбите на палет, в проветриво помещение, далеч от влага и слънце. Така съветва ENplus.',
+        'При насипен склад ENplus предупреждава за въглероден окис. Складът трябва да се проветрява и в него не се влиза веднага след зареждане.',
+        'След една зима запиши колко торби си изгорил. Това число е по-точно от всяка таблица.',
+      ],
+      kicker: 'ДОМ И ЕНЕРГИЯ',
+      checked: '1 януари 2027',
+      sources: [
+        { label: 'ENplus: изисквания към качеството на пелетите (клас A1: поне 16,5 MJ/кг = 4,6 kWh/кг)', href: 'https://enplus-pellets.eu/wp-content/uploads/2023/11/Teil-III-Anforderungen-an-die-Pellet-Qualitat.pdf' },
+        { label: 'ENplus GD 3001:2023, Storage for Wood Pellets: съхранение на торби (т. 4.2), 1,5 м³ на тон (т. 5.2.1), проветряване и въглероден окис (т. 5.7 и 9.2)', href: 'https://enplus-pellets.eu/wp-content/uploads/2024/02/3001.pdf' },
+        { label: 'Пелетен свят, Варна: палети от 990, 1050 и 1080 кг; 398–529 € за тон и 6,00–8,00 € за торба дървесни пелети', href: 'https://peletivarna.eu/%D0%BF%D0%B5%D0%BB%D0%B5%D1%82%D0%B8' },
+        { label: 'Пелети Маркет: клас A1 за 408–436 € на тон и 6,60–7,10 € на торба 15 кг', href: 'https://peletimarket.com/%D0%BF%D0%B5%D0%BB%D0%B5%D1%82%D0%B8-2/' },
+        { label: 'Stelmet: палет от 65 торби по 15 кг = 975 кг', href: 'https://kotly.com.pl/produkt-1064-4873.html?l=en' },
+        { label: 'ЕнЕфект и ОББ: Брошура за енергийно ефективен дом (примерни сгради с 59 и 105 kWh/м² годишно за отопление)', href: 'https://www.ubb.bg/attachments/Product/227/download_bg/UBB-Eneffect-Digital-Broshure-260722-short-0509-1.pdf' },
+      ],
+      examples: pelletTables,
+      faq: [
+        { q: 'Колко торби пелети има в един палет?', a: 'При повечето марки, които видяхме, 70 торби по 15 кг, тоест 1050 кг. Срещат се и палети от 65 торби (975 кг), 66 торби (990 кг) и 72 торби (1080 кг).' },
+        { q: 'Колко торби са един тон пелети?', a: '1000 ÷ 15 = 66,7, тоест 67 торби. 66 торби са 990 кг.' },
+        { q: 'Колко топлина дава един тон?', a: 'При 4,7 kWh/кг и котел с 85% ефективност около 4 000 kWh полезна топлина.' },
+        { q: 'По-евтино ли е на палет?', a: 'Зависи от продавача. Избери „за палет“ при цената и виж колко излиза тонът. После направи същото с цената за торба.' },
+      ],
+      jsonName: 'Калкулатор за пелети',
+    },
+    formTitle: 'Какво смяташ',
+    formHint: 'Цената не е задължителна. Примерната е в рамките на цените, които видяхме на 1 януари 2027 г.',
+    selects: [
+      { name: 'mode', label: 'Сметка', options: [{ value: 'home', label: 'Пелети за цялата зима' }, { value: 'amount', label: 'Имам торби, палети или тонове' }] },
+      { name: 'unit', label: 'Мярка', show: 'mode:amount', options: [{ value: 'pallet', label: 'палети' }, { value: 'bag', label: 'торби' }, { value: 'tonne', label: 'тонове' }] },
+      { name: 'insulation', label: 'Изолация', show: 'mode:home', options: HOME_INSULATION.map((item, index) => ({ value: index, label: item.label, selected: index === 1 })) },
+      { name: 'climate', label: 'Район', show: 'mode:home', options: CLIMATE_ZONES.map((item, index) => ({ value: index, label: item.label, selected: index === 1 })) },
+      { name: 'homeType', label: 'Жилище', show: 'mode:home', options: HOME_TYPES.map((item, index) => ({ value: index, label: item.label })) },
+      { name: 'pallet', label: 'Палет', options: PALLET_KG.map((kg) => ({ value: kg, label: `${kg} кг`, selected: kg === PELLET_DEFAULTS.pallet })) },
+      { name: 'priceUnit', label: 'Цената е за', options: [{ value: 'bag', label: 'торба' }, { value: 'tonne', label: 'тон' }, { value: 'pallet', label: 'палет' }] },
+    ],
+    fields: [
+      { name: 'area', label: 'Отоплявана площ', unit: 'м²', value: 80, step: '1', show: 'mode:home', hint: 'Само стаите, които топлиш с пелети.' },
+      { name: 'heatedShare', label: 'Колко от зимата с пелети', unit: '%', value: 100, step: '5', show: 'mode:home', hint: 'Ако отчасти ползваш и климатик, намали.' },
+      { name: 'months', label: 'Месеци отопление', unit: 'мес.', value: 5, step: '1', show: 'mode:home', hint: 'Само за средното на ден.' },
+      { name: 'amount', label: 'Колко', unit: 'бр.', value: 1, step: '1', show: 'mode:amount' },
+      { name: 'price', label: 'Цена', unit: '€', value: 7, step: '0.1', optional: true, hint: 'За торбата, тона или палета, избран по-горе.' },
+      { name: 'bag', label: 'Торба', unit: 'кг', value: PELLET_DEFAULTS.bag, step: '1' },
+      { name: 'pelletKwh', label: 'Калоричност', unit: 'kWh/кг', value: PELLET_DEFAULTS.kwhPerKg, step: '0.1', hint: 'Пише на торбата. Клас A1 е поне 4,6 kWh/кг.' },
+      { name: 'efficiency', label: 'Ефективност на котела', unit: '%', value: PELLET_DEFAULTS.efficiency, step: '5', hint: 'Типична стойност, по наша оценка. Твоята е в документите на котела.' },
     ],
   },
   heating: {
@@ -1893,7 +1976,8 @@ const embedResize = `<script>addEventListener('message',function(e){if(e.origin!
   import { KITCHEN_UNITS, UNIT_ORDER, convertKitchen, ingredientById, nearestQuarter, roundKitchen, type KitchenUnit } from '../lib/kitchen'
   import { unusedLeaveCompensation } from '../lib/leave'
   import { compareTyres } from '../lib/tyres'
-  import { ADHESIVE_PRODUCTS as PRODUCTS, estimateAdhesive, estimateAircon, estimateBulk, estimateConcrete, estimateFuelAmount, estimateHeating, estimatePaint, estimateTiles, estimateDrywall, estimateFlooring, estimateInsulation, estimateMasonry, estimateScreed, estimateWallpaper } from '../lib/materials'
+  import { estimatePellets, palletText, type PelletUnit } from '../lib/pellets'
+  import { ADHESIVE_PRODUCTS as PRODUCTS, estimateAdhesive, estimateAircon, estimateBulk, estimateConcrete, estimateFuelAmount, estimateHeating, estimatePaint, estimateTiles, estimateDrywall, estimateFlooring, estimateInsulation, estimateMasonry, estimateScreed, estimateWallpaper, heatDemand } from '../lib/materials'
 
   const root = document.querySelector<HTMLElement>('[data-material]')
   if (root) {
@@ -2181,6 +2265,33 @@ const embedResize = `<script>addEventListener('message',function(e){if(e.origin!
         if (num('people') > 1) rows.push(['На човек', money(result.perPerson), `${fmt(Math.max(1, Math.floor(num('people'))), 0)} души`])
         rows.push(['На 100 км', money(result.per100km)], ['На километър', `${fmt(result.perKm * 100, 1)} цента`])
         render(result.total, rows)
+      } else if (kind === 'pellets') {
+        const home = field('mode')?.value !== 'amount'
+        const unit = (field('unit')?.value ?? 'pallet') as PelletUnit
+        const pallet = Number(field('pallet')?.value)
+        const result = estimatePellets({
+          need: home
+            ? { kwh: heatDemand({ area: num('area'), heatedShare: num('heatedShare'), insulation: Number(field('insulation')?.value ?? 1), climate: Number(field('climate')?.value ?? 1), homeType: Number(field('homeType')?.value ?? 0) }) }
+            : { amount: num('amount'), unit },
+          bag: num('bag'), pallet, kwhPerKg: num('pelletKwh'), efficiency: num('efficiency'), months: num('months'),
+          price: num('price'), priceUnit: (field('priceUnit')?.value ?? 'bag') as PelletUnit,
+        })
+        unitOut.dataset.one = home ? 'тон пелети' : 'торба пелети'
+        unitOut.dataset.many = home ? 'тона пелети' : 'торби пелети'
+        if (!result) return render(null, [])
+        const rows: [string, string, string?][] = []
+        if (home) rows.push(['Торби', `${fmt(result.bags, 0)} бр.`, `по ${fmt(num('bag'), 1)} кг`])
+        else rows.push(['Тегло', `${fmt(result.kg, 0)} кг`, 'за въведеното количество'])
+        rows.push(['Палети', palletText(result.fullPallets, result.looseBags), `по ${result.bagsPerPallet} торби (${pallet} кг)`])
+        if (result.cost > 0) rows.push(
+          ['Цена', money(result.cost), home ? `за ${fmt(result.bags, 0)} торби` : 'за въведеното количество'],
+          ['Цена на тон', money(result.pricePerTonne)],
+          ['Един kWh топлина', `${fmt(result.centsPerKwh, 1)} цента`, 'след загубите в котела'],
+        )
+        rows.push([home ? 'Нужна топлина' : 'Полезна топлина', `${fmt(result.usefulKwh, 0)} kWh`, home ? 'за целия сезон' : 'след загубите в котела'])
+        if (home) rows.push(['Средно на ден', `${fmt(result.kgPerDay, 0)} кг`, 'в студените дни е повече'])
+        rows.push(['Обем, ако са насипни', `${fmt(result.looseM3, 1)} м³`, 'без резерв'])
+        render(home ? Math.round(result.kg / 100) / 10 : result.bags, rows)
       } else if (kind === 'tyres') {
         const tyre = (n: 1 | 2) => ({ width: Number(field(`w${n}`)?.value), aspect: Number(field(`a${n}`)?.value), rim: Number(field(`r${n}`)?.value) })
         const result = compareTyres(tyre(1), tyre(2))

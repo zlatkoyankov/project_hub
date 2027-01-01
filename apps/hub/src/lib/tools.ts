@@ -2,7 +2,7 @@
 import type { Lang } from './site'
 
 export type ToolCategory = 'words' | 'home'
-export type ToolIcon = 'concrete' | 'paint' | 'tile' | 'gravel' | 'mulch' | 'area' | 'energy' | 'flooring' | 'drywall' | 'crossword' | 'adhesive' | 'wallpaper' | 'screed' | 'insulation' | 'masonry' | 'bee' | 'wordle' | 'finder' | 'heating' | 'firewood' | 'aircon' | 'percent' | 'vat' | 'euro' | 'dates' | 'loan' | 'salary' | 'fence' | 'sick' | 'savings' | 'words' | 'fuel' | 'interest' | 'countdown' | 'anagram' | 'easter' | 'kitchen' | 'leave' | 'tyres' | 'prices'
+export type ToolIcon = 'concrete' | 'paint' | 'tile' | 'gravel' | 'mulch' | 'area' | 'energy' | 'flooring' | 'drywall' | 'crossword' | 'adhesive' | 'wallpaper' | 'screed' | 'insulation' | 'masonry' | 'bee' | 'wordle' | 'finder' | 'heating' | 'firewood' | 'aircon' | 'percent' | 'vat' | 'euro' | 'dates' | 'loan' | 'salary' | 'fence' | 'sick' | 'savings' | 'words' | 'fuel' | 'interest' | 'countdown' | 'anagram' | 'easter' | 'kitchen' | 'leave' | 'tyres' | 'prices' | 'pellets'
 
 export interface Tool {
   id: string
@@ -275,6 +275,17 @@ export const TOOL_CATALOG: Tool[] = [
     only: 'bg',
   },
   {
+    id: 'pellets',
+    category: 'home',
+    icon: 'pellets',
+    href: { en: '/bg/kalkulator-peleti/', bg: '/bg/kalkulator-peleti/' },
+    name: { en: 'Wood pellets (Bulgarian)', bg: 'Пелети' },
+    description: { en: 'Bags, pallets and cost of pellets for a winter.', bg: 'Торби, палети и цена на пелетите за зимата.' },
+    keywords: 'wood pellets bags pallet heating пелети торби чували палет тон цена зима котел камина отопление калкулатор пелети',
+    isNew: true,
+    only: 'bg',
+  },
+  {
     id: 'aircon',
     category: 'home',
     icon: 'aircon',
@@ -532,6 +543,7 @@ export const TOOL_ICONS: Record<ToolIcon, string> = {
   leave: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 15l2 2 4-4"/>',
   kitchen: '<path d="M5 4h11l-1.2 14.5a2 2 0 0 1-2 1.5H8.2a2 2 0 0 1-2-1.5z"/><path d="M16 8h2.5a1.5 1.5 0 0 1 0 3H15.5M8 9h3M8 13h3"/>',
   prices: '<path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2" /><circle cx="9.5" cy="20" r="1.3" /><circle cx="17" cy="20" r="1.3" />',
+  pellets: '<path d="M6 6c-1 3-1.5 9 0 14h12c1.5-5 1-11 0-14z"/><path d="M6 6 5 3h14l-1 3zM9 11l3 2M13 10l2 3M9 15l3 1M13.5 16l2-1"/>',
   tyres: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 7v3M12 14v3M7 12h3M14 12h3"/>',
   fuel: '<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h12M8 8h4"/><path d="M15 10h2a2 2 0 0 1 2 2v5a1 1 0 0 0 2 0V9l-3-3"/>',
   loan: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5h.01M17.5 14.5h.01"/>',
@@ -574,7 +586,7 @@ export const HOME_GROUPS: { id: string; name: Record<Lang, string>; tools: strin
   { id: 'floors', name: { en: 'Floors and tiles', bg: 'Под и плочки' }, tools: ['tile', 'adhesive', 'flooring', 'screed'] },
   { id: 'walls', name: { en: 'Walls and finishes', bg: 'Стени и довършване' }, tools: ['paint', 'wallpaper', 'drywall', 'insulation', 'masonry'] },
   { id: 'outdoor', name: { en: 'Concrete and garden', bg: 'Бетон и двор' }, tools: ['concrete', 'fence', 'gravel', 'mulch', 'area'] },
-  { id: 'energy', name: { en: 'Energy', bg: 'Енергия и отопление' }, tools: ['heating', 'firewood', 'aircon', 'energy'] },
+  { id: 'energy', name: { en: 'Energy', bg: 'Енергия и отопление' }, tools: ['heating', 'firewood', 'pellets', 'aircon', 'energy'] },
   { id: 'everyday', name: { en: 'Everyday sums', bg: 'Всекидневни сметки' }, tools: ['salary', 'sick', 'savings', 'percent', 'vat', 'words', 'interest', 'fuel', 'tyres', 'prices', 'kitchen', 'leave', 'countdown', 'euro', 'loan', 'dates', 'holidays-2027', 'workdays-2027', 'easter', 'us-holidays-2027', 'uk-holidays-2027'] },
 ]
 
@@ -601,8 +613,9 @@ export const RELATED_TOOLS: Record<string, string[]> = {
   mulch: ['gravel', 'area', 'concrete'],
   area: ['flooring', 'paint', 'tile'],
   energy: ['heating', 'insulation', 'area', 'fuel'],
-  heating: ['firewood', 'energy', 'insulation'],
-  firewood: ['heating', 'aircon', 'insulation'],
+  pellets: ['firewood', 'heating', 'aircon', 'insulation'],
+  heating: ['firewood', 'pellets', 'energy', 'insulation'],
+  firewood: ['pellets', 'heating', 'aircon', 'insulation'],
   aircon: ['heating', 'energy', 'insulation'],
   percent: ['vat', 'euro', 'prices', 'loan', 'dates', 'interest'],
   vat: ['percent', 'euro', 'words', 'loan', 'interest'],
@@ -651,6 +664,7 @@ export const POST_TOOL_IDS: Record<string, string> = {
   'legal-interest-calculator': 'interest',
   'heating-cost-calculator': 'heating',
   'firewood-calculator': 'firewood',
+  'pellet-calculator': 'pellets',
   'aircon-calculator': 'aircon',
   'concrete-calculator': 'concrete',
   'fence-calculator': 'fence',

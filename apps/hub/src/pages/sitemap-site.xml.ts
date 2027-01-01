@@ -18,6 +18,7 @@ export async function GET() {
     { path: '/energy-cost-calculator/', alternates: pair('/energy-cost-calculator/', '/bg/razhod-na-tok/') },
     { path: '/bg/razhod-za-otoplenie/' },
     { path: '/bg/kalkulator-darva/' },
+    { path: '/bg/kalkulator-peleti/' },
     { path: '/bg/kalkulator-klimatik/' },
     { path: '/bg/kalkulator-protsenti/', alternates: pair('/percentage-calculator/', '/bg/kalkulator-protsenti/') },
     { path: '/percentage-calculator/', alternates: pair('/percentage-calculator/', '/bg/kalkulator-protsenti/') },
