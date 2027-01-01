@@ -74,6 +74,10 @@ const ahead = git('log', '--oneline', 'origin/main..HEAD')
 if (ahead) stop(`main has commits that are not on GitHub:\n${ahead}`)
 console.log(`  Version: ${git('log', '-1', '--format=%h %s')}`)
 
+// Rates, holidays and prices that need a new check. A reminder only; it never stops the release.
+console.log('\n▶ Dated figures')
+spawnSync(process.execPath, [at('scripts/check-data.mjs')], { cwd: root, stdio: 'inherit' })
+
 if (needsInstall()) step('Install packages', npm, ['ci', '--no-audit', '--no-fund'])
 step('Build', npm, ['run', 'build'])
 // The deploy deletes from the server whatever the build does not have, so a build missing an app must not go up.

@@ -38,6 +38,9 @@ formula and the data are not visible and correct.
 - Blog articles that use numbers end with a "Източници" / "Sources" section and must agree with
   the calculator they link to.
 
+**Dated figures:** `npm run check:data` lists rates, holidays and prices with their last valid day and warns before they
+run out (`npm run release` shows it too). Add a line in `scripts/check-data.mjs` for every new figure that expires.
+
 ## Where things live
 
 - **Tool registry:** `apps/hub/src/lib/tools.ts` holds ids, hrefs per language, icons, groups
