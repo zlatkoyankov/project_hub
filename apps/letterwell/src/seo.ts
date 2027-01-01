@@ -15,19 +15,19 @@ export function languageFromPath(path: string): Language {
 }
 
 // Letterwell pages: the word finder and the Wordle, crossword and Spelling Bee helpers, each in both languages.
-export type Page = 'finder' | 'wordle' | 'crossword' | 'bee' | 'daily' | 'hints' | 'anagram'
+export type Page = 'finder' | 'wordle' | 'crossword' | 'bee' | 'daily' | 'hints' | 'anagram' | 'length'
 
-export const pages: Page[] = ['finder', 'wordle', 'crossword', 'bee', 'daily', 'hints', 'anagram']
+export const pages: Page[] = ['finder', 'wordle', 'crossword', 'bee', 'daily', 'hints', 'anagram', 'length']
 
-/** Languages a page exists in (all of them, for now). */
+/** Languages a page exists in: words by number of letters is Bulgarian only. */
 export function pageLanguages(page: Page): Language[] {
-  void page
-  return languages
+  return page === 'length' ? ['bg'] : languages
 }
 
 /** Path of a Letterwell page in a language, e.g. /letterwell/wordle-solver/ and /letterwell/bg/wordle/. */
 export function pagePath(page: Page, language: Language): string {
   if (page === 'finder') return languagePath(language)
+  if (page === 'length') return '/letterwell/bg/dumi-po-broy-bukvi/'
   if (page === 'daily') return language === 'bg' ? '/letterwell/bg/duma-na-denya/' : '/letterwell/daily/'
   if (page === 'hints') return language === 'bg' ? '/letterwell/bg/duma-na-denya/podskazki/' : '/letterwell/daily/hints/'
   if (page === 'anagram') return language === 'bg' ? '/letterwell/bg/anagrama-na-denya/' : '/letterwell/anagram/'
@@ -39,6 +39,7 @@ export function pagePath(page: Page, language: Language): string {
 /** Page from a URL path. */
 export function pageFromPath(path: string): Page {
   if (/\/(duma-na-denya\/podskazki|daily\/hints)\/?$/.test(path)) return 'hints'
+  if (/\/dumi-po-broy-bukvi\/?$/.test(path)) return 'length'
   if (/\/(anagrama-na-denya|anagram)\/?$/.test(path)) return 'anagram'
   if (/\/(duma-na-denya|daily)\/?$/.test(path)) return 'daily'
   if (/\/(spelling-bee-solver|spelling-bee)\/?$/.test(path)) return 'bee'
@@ -148,6 +149,7 @@ export const beeMetadata: Record<Language, { title: string; description: string;
 /** Head metadata of any Letterwell page. */
 export function pageMeta(page: Page, language: Language) {
   if (page === 'hints') return { meta: hintsMetadata[language], social: hintsSocialDescriptions[language] }
+  if (page === 'length') return { meta: lengthMetadata, social: lengthSocialDescription }
   if (page === 'anagram') return { meta: anagramMetadata[language], social: anagramSocialDescriptions[language] }
   if (page === 'daily') return { meta: dailyMetadata[language], social: dailySocialDescriptions[language] }
   if (page === 'bee') return { meta: beeMetadata[language], social: beeSocialDescriptions[language] }
@@ -215,4 +217,13 @@ export const anagramMetadata: Record<Language, { title: string; description: str
     structuredDescription: 'A daily anagram game: put six letters in order to make the word.',
     features: ['A new six-letter word every day', 'Three optional hints', 'Streak and stats', 'Yesterday’s word with a dictionary link'],
   },
+}
+
+export const lengthSocialDescription = 'Всички български думи с 5, 6, 8 или колкото букви ти трябват. С начална и крайна буква, с букви вътре и без излишните.'
+
+export const lengthMetadata = {
+  title: 'Думи по брой букви: с 5, 6, 8 букви | Letterwell',
+  description: 'Намери български думи с точен брой букви: с 5, 6, 7, 8 и повече. Избери начална или крайна буква, например думи с Ъ отпред. Безплатно, с линк към речник.',
+  structuredDescription: 'Търсачка за български думи по брой букви, начална и крайна буква.',
+  features: ['Думи с точен брой букви', 'Начална и крайна буква', 'Букви, които трябва да има или да няма', 'Линкове към тълковен речник'],
 }

@@ -1,0 +1,118 @@
+/* Words by number of letters (WordsByLength.tsx). Colours come from the design tokens only. */
+.by-length-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+  margin: 14px 0 0;
+}
+
+.by-length-buttons button,
+.by-length-letters button {
+  min-height: 44px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.by-length-buttons .is-wide {
+  grid-column: span 3;
+}
+
+.by-length-buttons button:hover,
+.by-length-letters button:hover {
+  background: var(--surface-hover);
+}
+
+.by-length-buttons button[aria-pressed='true'] {
+  color: var(--surface);
+  background: var(--text);
+  border-color: var(--text);
+}
+
+/* Two fields a row also on phones, so the list starts sooner. */
+.by-length-page .crossword-filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.by-length-page .crossword-filters .field-label {
+  margin-top: 16px;
+}
+
+.by-length-page .answer-list {
+  margin-top: 14px;
+}
+
+.by-length-page .results {
+  scroll-margin-top: 80px;
+}
+
+.by-length-page .result-count {
+  white-space: nowrap;
+}
+
+.by-length-tables table {
+  width: 100%;
+  margin: 0 0 28px;
+  border-collapse: collapse;
+}
+
+.by-length-tables th,
+.by-length-tables td {
+  padding: 6px 10px 6px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.by-length-tables td:nth-child(2),
+.by-length-tables thead th:nth-child(2) {
+  padding-right: 22px;
+  color: var(--text);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.by-length-tables tbody th button {
+  min-height: 32px;
+  padding: 0;
+  color: var(--coral-strong);
+  background: none;
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.by-length-tables .by-length-letters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.by-length-letters li {
+  margin: 0;
+}
+
+.by-length-letters button {
+  width: 100%;
+  padding: 6px 4px;
+  display: grid;
+  line-height: 1.3;
+}
+
+.by-length-letters span {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}

@@ -66,6 +66,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
     'letterwell-spelling-bee-solver': { kicker: 'Letterwell · Spelling Bee helper', title: 'Seven letters. How many words?', footer: 'zyankov.eu/letterwell/spelling-bee-solver' },
     'letterwell-bg-spelling-bee': { kicker: 'Letterwell · Spelling Bee', title: 'Седем букви. Колко думи?', footer: 'zyankov.eu/letterwell/bg/spelling-bee' },
     'letterwell-crossword-solver': { kicker: 'Letterwell · crossword helper', title: 'Missing a few letters? Fill the gaps', footer: 'zyankov.eu/letterwell/crossword-solver' },
+    'letterwell-bg-dumi-po-broy-bukvi': { kicker: 'Letterwell · думи', title: 'Думи с 5, 6, 8 или колкото букви ти трябват', footer: 'zyankov.eu/letterwell/bg/dumi-po-broy-bukvi' },
     'letterwell-bg-krastoslovitsi': { kicker: 'Letterwell · кръстословици', title: 'Думи по шаблон за кръстословици', footer: 'zyankov.eu/letterwell/bg/krastoslovitsi' },
     'letterwell-daily': { kicker: 'Letterwell · word game', title: 'Letterwell Daily: find the five-letter word', footer: 'zyankov.eu/daily' },
     'letterwell-bg-duma-na-denya': { kicker: 'Letterwell · игра', title: 'Дума на деня: познай думата от 5 букви', footer: 'zyankov.eu/duma' },

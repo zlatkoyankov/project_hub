@@ -126,6 +126,7 @@ export const crosswordContent: PageContent = {
     {
       title: 'Свързани инструменти и статии',
       links: [
+        { href: '/letterwell/bg/dumi-po-broy-bukvi/', label: 'Думи по брой букви', note: 'по дължина, начална и крайна буква' },
         { href: '/bg/blog/kak-da-reshavash-krastoslovitsi/', label: 'Как да решаваш кръстословици по-бързо: 8 съвета', note: 'статия' },
         { href: '/letterwell/bg/', label: 'Търсачка за думи', note: 'всички думи от набор букви' },
         { href: '/letterwell/bg/wordle/', label: 'Помощник за Wordle', note: 'стесни отговора' },

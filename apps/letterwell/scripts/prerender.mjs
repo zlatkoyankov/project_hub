@@ -70,9 +70,10 @@ try {
   const { default: DailyWord } = await vite.ssrLoadModule('/src/DailyWord.tsx')
   const { default: DailyHints } = await vite.ssrLoadModule('/src/DailyHints.tsx')
   const { default: AnagramGame } = await vite.ssrLoadModule('/src/AnagramGame.tsx')
+  const { default: WordsByLength } = await vite.ssrLoadModule('/src/WordsByLength.tsx')
   const { pageLanguages, pages, pagePath, pageMeta, pageOgKey } = await vite.ssrLoadModule('/src/seo.ts')
-  const components = { finder: App, wordle: WordleSolver, crossword: CrosswordSolver, bee: BeeSolver, daily: DailyWord, hints: DailyHints, anagram: AnagramGame }
-  const names = { finder: 'Letterwell', wordle: 'Letterwell Wordle helper', crossword: 'Letterwell crossword helper', bee: 'Letterwell Spelling Bee helper', daily: 'Letterwell Daily', hints: 'Letterwell Daily hints', anagram: 'Letterwell Anagram' }
+  const components = { finder: App, wordle: WordleSolver, crossword: CrosswordSolver, bee: BeeSolver, daily: DailyWord, hints: DailyHints, anagram: AnagramGame, length: WordsByLength }
+  const names = { finder: 'Letterwell', wordle: 'Letterwell Wordle helper', crossword: 'Letterwell crossword helper', bee: 'Letterwell Spelling Bee helper', daily: 'Letterwell Daily', hints: 'Letterwell Daily hints', anagram: 'Letterwell Anagram', length: 'Думи по брой букви' }
   const template = await readFile(resolve('dist/index.html'), 'utf8')
   if (!template.includes(placeholder)) throw new Error('Could not find the Letterwell root element to prerender.')
 

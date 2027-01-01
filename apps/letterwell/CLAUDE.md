@@ -14,6 +14,7 @@ There is one React app. `src/seo.ts` works out the language from the path (anyth
 | Wordle helper | `/letterwell/wordle-solver/` | `/letterwell/bg/wordle/` |
 | Crossword helper | `/letterwell/crossword-solver/` | `/letterwell/bg/krastoslovitsi/` |
 | Spelling Bee helper | `/letterwell/spelling-bee-solver/` | `/letterwell/bg/spelling-bee/` |
+| Words by number of letters (BG only) | — | `/letterwell/bg/dumi-po-broy-bukvi/` |
 | Daily word game | `/letterwell/daily/` | `/letterwell/bg/duma-na-denya/` |
 | Daily word hints | `/letterwell/daily/hints/` | `/letterwell/bg/duma-na-denya/podskazki/` |
 | Daily anagram | `/letterwell/anagram/` | `/letterwell/bg/anagrama-na-denya/` |
@@ -64,6 +65,13 @@ needs:
   `src/content.spec.ts`. When you change a word list, the daily/anagram lists or a tool's logic, run
   `npm run test:letterwell` and update the text the spec flags. Never write an example by hand.
 - The pages do not use FAQPage JSON-LD (only `WebApplication`), so the FAQs are plain text.
+
+## Words by number of letters
+
+- `src/by-length.ts` filters the dictionary and holds the two tables shown on the page (`LENGTH_TABLE`,
+  `FIRST_LETTERS`); `by-length.spec.ts` recomputes them and the examples from the word list.
+- `src/WordsByLength.tsx` is the UI. The search stays in the address (`?bukvi=8&nachalo=ъ`); the canonical is the
+  plain page. It is one page with filters on purpose: do not add a page per length.
 
 ## Word lists and meanings
 
