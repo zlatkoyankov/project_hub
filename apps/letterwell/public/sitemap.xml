@@ -90,4 +90,7 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://zyankov.eu/letterwell/anagram/" />
     <changefreq>daily</changefreq>
   </url>
+  <url>
+    <loc>https://zyankov.eu/letterwell/bg/dumi-po-broy-bukvi/</loc>
+  </url>
 </urlset>

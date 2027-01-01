@@ -34,6 +34,13 @@ const TOOLS: { page: Page; name: Record<Language, string>; short: Record<Languag
     description: { en: 'Known letters and gaps: every word that fits the squares.', bg: 'Известни букви и празни: всички думи, които пасват.' },
   },
   {
+    page: 'length',
+    name: { en: 'Words by length', bg: 'Думи по брой букви' },
+    short: { en: 'By length', bg: 'По брой букви' },
+    description: { en: 'Bulgarian words by number of letters.', bg: 'Думи с 5, 6, 8 букви, с начална и крайна буква.' },
+    only: 'bg',
+  },
+  {
     page: 'bee',
     name: { en: 'Spelling Bee helper', bg: 'Помощник за Spelling Bee' },
     short: { en: 'Spelling Bee', bg: 'Spelling Bee' },
